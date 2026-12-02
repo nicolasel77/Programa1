@@ -9,7 +9,7 @@
 #   5. Deja solo las últimas 5 versiones.
 
 # ===== CONFIGURAR UNA SOLA VEZ: carpeta compartida desde donde todos abren Programa1 =====
-$CarpetaRed = '\\SERVIDOR\Programa1'
+$CarpetaRed = '\\192.168.1.11\d\Sistema\P2'
 # ===========================================================================================
 
 $ErrorActionPreference = 'Stop'
