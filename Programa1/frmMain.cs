@@ -54,6 +54,8 @@
                     break;
             }
 
+            AvisoVersion.Iniciar(this, mnuPrincipal);
+
         }
 
         private void Mostrar(object sender, EventArgs e)
