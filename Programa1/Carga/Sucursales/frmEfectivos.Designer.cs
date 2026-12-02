@@ -70,6 +70,8 @@
             this.grdEfectivos.Rows = 50;
             this.grdEfectivos.Size = new System.Drawing.Size(722, 635);
             this.grdEfectivos.TabIndex = 0;
+            this.grdEfectivos.Editado += new Grilla2.SpeedGrilla.EditadoEventHandler(this.grdEfectivos_Editado);
+            this.grdEfectivos.KeyUp += new Grilla2.SpeedGrilla.KeyUpEventHandler(this.grdEfectivos_KeyUp);
             // 
             // cSuc
             // 
@@ -79,7 +81,7 @@
             this.cSuc.Filtro_In = "";
             this.cSuc.Location = new System.Drawing.Point(740, 12);
             this.cSuc.Mostrar_Botones = true;
-            this.cSuc.Mostrar_Tipo = true;
+            this.cSuc.Mostrar_Tipo = false;
             this.cSuc.Name = "cSuc";
             this.cSuc.selectionMode = System.Windows.Forms.SelectionMode.MultiExtended;
             this.cSuc.Size = new System.Drawing.Size(350, 379);

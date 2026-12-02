@@ -62,6 +62,7 @@
             this.modificarTarjetasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.tarjetasToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.entregasSucursalesToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
+            this.efectivosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.toolStripMenuItem18 = new System.Windows.Forms.ToolStripSeparator();
             this.retirosEmpleadosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.pedidosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
@@ -168,7 +169,6 @@
             this.valoresToolStripMenuItem1 = new System.Windows.Forms.ToolStripMenuItem();
             this.tstMenu = new System.Windows.Forms.ToolStrip();
             this.timer1 = new System.Windows.Forms.Timer(this.components);
-            this.efectivosToolStripMenuItem = new System.Windows.Forms.ToolStripMenuItem();
             this.mnuPrincipal.SuspendLayout();
             this.SuspendLayout();
             // 
@@ -300,111 +300,111 @@
             // resumenToolStripMenuItem
             // 
             this.resumenToolStripMenuItem.Name = "resumenToolStripMenuItem";
-            this.resumenToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.resumenToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.resumenToolStripMenuItem.Text = "&Resumen";
             this.resumenToolStripMenuItem.Click += new System.EventHandler(this.ResumenToolStripMenuItem_Click);
             // 
             // toolStripMenuItem3
             // 
             this.toolStripMenuItem3.Name = "toolStripMenuItem3";
-            this.toolStripMenuItem3.Size = new System.Drawing.Size(177, 6);
+            this.toolStripMenuItem3.Size = new System.Drawing.Size(200, 6);
             // 
             // stockToolStripMenuItem
             // 
             this.stockToolStripMenuItem.Name = "stockToolStripMenuItem";
-            this.stockToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stockToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.stockToolStripMenuItem.Text = "&Stock";
             this.stockToolStripMenuItem.Click += new System.EventHandler(this.StockToolStripMenuItem_Click);
             // 
             // ventaToolStripMenuItem
             // 
             this.ventaToolStripMenuItem.Name = "ventaToolStripMenuItem";
-            this.ventaToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.ventaToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.ventaToolStripMenuItem.Text = "&Venta";
             this.ventaToolStripMenuItem.Click += new System.EventHandler(this.VentaToolStripMenuItem_Click);
             // 
             // trasladosToolStripMenuItem
             // 
             this.trasladosToolStripMenuItem.Name = "trasladosToolStripMenuItem";
-            this.trasladosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.trasladosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.trasladosToolStripMenuItem.Text = "&Traslados";
             this.trasladosToolStripMenuItem.Click += new System.EventHandler(this.TrasladosToolStripMenuItem_Click);
             // 
             // reintegrosToolStripMenuItem
             // 
             this.reintegrosToolStripMenuItem.Name = "reintegrosToolStripMenuItem";
-            this.reintegrosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.reintegrosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.reintegrosToolStripMenuItem.Text = "Reinte&gros";
             this.reintegrosToolStripMenuItem.Click += new System.EventHandler(this.ReintegrosToolStripMenuItem_Click);
             // 
             // toolStripMenuItem1
             // 
             this.toolStripMenuItem1.Name = "toolStripMenuItem1";
-            this.toolStripMenuItem1.Size = new System.Drawing.Size(177, 6);
+            this.toolStripMenuItem1.Size = new System.Drawing.Size(200, 6);
             // 
             // ofertasToolStripMenuItem
             // 
             this.ofertasToolStripMenuItem.Name = "ofertasToolStripMenuItem";
-            this.ofertasToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.ofertasToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.ofertasToolStripMenuItem.Text = "&Ofertas";
             this.ofertasToolStripMenuItem.Click += new System.EventHandler(this.OfertasToolStripMenuItem_Click);
             // 
             // imprimirOfertasToolStripMenuItem
             // 
             this.imprimirOfertasToolStripMenuItem.Name = "imprimirOfertasToolStripMenuItem";
-            this.imprimirOfertasToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.imprimirOfertasToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.imprimirOfertasToolStripMenuItem.Text = "Imprimir Ofertas";
             this.imprimirOfertasToolStripMenuItem.Click += new System.EventHandler(this.imprimirOfertasToolStripMenuItem_Click);
             // 
             // aPicadaToolStripMenuItem
             // 
             this.aPicadaToolStripMenuItem.Name = "aPicadaToolStripMenuItem";
-            this.aPicadaToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.aPicadaToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.aPicadaToolStripMenuItem.Text = "&A Picada";
             this.aPicadaToolStripMenuItem.Click += new System.EventHandler(this.APicadaToolStripMenuItem_Click);
             // 
             // toolStripMenuItem2
             // 
             this.toolStripMenuItem2.Name = "toolStripMenuItem2";
-            this.toolStripMenuItem2.Size = new System.Drawing.Size(177, 6);
+            this.toolStripMenuItem2.Size = new System.Drawing.Size(200, 6);
             // 
             // gastosToolStripMenuItem
             // 
             this.gastosToolStripMenuItem.Name = "gastosToolStripMenuItem";
-            this.gastosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.gastosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.gastosToolStripMenuItem.Text = "&Gastos";
             this.gastosToolStripMenuItem.Click += new System.EventHandler(this.GastosToolStripMenuItem_Click);
             // 
             // cantClientesToolStripMenuItem
             // 
             this.cantClientesToolStripMenuItem.Name = "cantClientesToolStripMenuItem";
-            this.cantClientesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.cantClientesToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.cantClientesToolStripMenuItem.Text = "&Cant Clientes";
             this.cantClientesToolStripMenuItem.Click += new System.EventHandler(this.CantClientesToolStripMenuItem_Click);
             // 
             // stockDiarioToolStripMenuItem
             // 
             this.stockDiarioToolStripMenuItem.Name = "stockDiarioToolStripMenuItem";
-            this.stockDiarioToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stockDiarioToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.stockDiarioToolStripMenuItem.Text = "Stock Carne/Pollo &Diario";
             this.stockDiarioToolStripMenuItem.Click += new System.EventHandler(this.StockDiarioToolStripMenuItem_Click);
             // 
             // toolStripSeparator1
             // 
             this.toolStripSeparator1.Name = "toolStripSeparator1";
-            this.toolStripSeparator1.Size = new System.Drawing.Size(177, 6);
+            this.toolStripSeparator1.Size = new System.Drawing.Size(200, 6);
             // 
             // stockCarneToolStripMenuItem
             // 
             this.stockCarneToolStripMenuItem.Name = "stockCarneToolStripMenuItem";
-            this.stockCarneToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stockCarneToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.stockCarneToolStripMenuItem.Text = "Stock Carne";
             this.stockCarneToolStripMenuItem.Click += new System.EventHandler(this.stockCarneToolStripMenuItem_Click);
             // 
             // stockGalponToolStripMenuItem
             // 
             this.stockGalponToolStripMenuItem.Name = "stockGalponToolStripMenuItem";
-            this.stockGalponToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.stockGalponToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.stockGalponToolStripMenuItem.Text = "Stock Galpon";
             this.stockGalponToolStripMenuItem.Visible = false;
             this.stockGalponToolStripMenuItem.Click += new System.EventHandler(this.stockGalponToolStripMenuItem_Click);
@@ -412,26 +412,26 @@
             // toolStripMenuItem10
             // 
             this.toolStripMenuItem10.Name = "toolStripMenuItem10";
-            this.toolStripMenuItem10.Size = new System.Drawing.Size(177, 6);
+            this.toolStripMenuItem10.Size = new System.Drawing.Size(200, 6);
             // 
             // leerTarjetasToolStripMenuItem
             // 
             this.leerTarjetasToolStripMenuItem.Name = "leerTarjetasToolStripMenuItem";
-            this.leerTarjetasToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.leerTarjetasToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.leerTarjetasToolStripMenuItem.Text = "Leer Tarjetas";
             this.leerTarjetasToolStripMenuItem.Click += new System.EventHandler(this.leerTarjetasToolStripMenuItem_Click);
             // 
             // modificarTarjetasToolStripMenuItem
             // 
             this.modificarTarjetasToolStripMenuItem.Name = "modificarTarjetasToolStripMenuItem";
-            this.modificarTarjetasToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.modificarTarjetasToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.modificarTarjetasToolStripMenuItem.Text = "Modificar Tarjetas";
             this.modificarTarjetasToolStripMenuItem.Click += new System.EventHandler(this.modificarTarjetasToolStripMenuItem_Click);
             // 
             // tarjetasToolStripMenuItem
             // 
             this.tarjetasToolStripMenuItem.Name = "tarjetasToolStripMenuItem";
-            this.tarjetasToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.tarjetasToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.tarjetasToolStripMenuItem.Tag = "administrador, sistemas, tesoreria";
             this.tarjetasToolStripMenuItem.Text = "Tarjetas";
             this.tarjetasToolStripMenuItem.Click += new System.EventHandler(this.tarjetasToolStripMenuItem_Click);
@@ -439,26 +439,33 @@
             // entregasSucursalesToolStripMenuItem
             // 
             this.entregasSucursalesToolStripMenuItem.Name = "entregasSucursalesToolStripMenuItem";
-            this.entregasSucursalesToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.entregasSucursalesToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.entregasSucursalesToolStripMenuItem.Text = "Entregas";
             this.entregasSucursalesToolStripMenuItem.Click += new System.EventHandler(this.entregasSucursalesToolStripMenuItem_Click);
+            // 
+            // efectivosToolStripMenuItem
+            // 
+            this.efectivosToolStripMenuItem.Name = "efectivosToolStripMenuItem";
+            this.efectivosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
+            this.efectivosToolStripMenuItem.Text = "Efectivos";
+            this.efectivosToolStripMenuItem.Click += new System.EventHandler(this.efectivosToolStripMenuItem_Click);
             // 
             // toolStripMenuItem18
             // 
             this.toolStripMenuItem18.Name = "toolStripMenuItem18";
-            this.toolStripMenuItem18.Size = new System.Drawing.Size(177, 6);
+            this.toolStripMenuItem18.Size = new System.Drawing.Size(200, 6);
             // 
             // retirosEmpleadosToolStripMenuItem
             // 
             this.retirosEmpleadosToolStripMenuItem.Name = "retirosEmpleadosToolStripMenuItem";
-            this.retirosEmpleadosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.retirosEmpleadosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.retirosEmpleadosToolStripMenuItem.Text = "Retiros Empleados";
             this.retirosEmpleadosToolStripMenuItem.Click += new System.EventHandler(this.retirosEmpleadosToolStripMenuItem_Click);
             // 
             // pedidosToolStripMenuItem
             // 
             this.pedidosToolStripMenuItem.Name = "pedidosToolStripMenuItem";
-            this.pedidosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
+            this.pedidosToolStripMenuItem.Size = new System.Drawing.Size(203, 22);
             this.pedidosToolStripMenuItem.Text = "Pedidos";
             this.pedidosToolStripMenuItem.Click += new System.EventHandler(this.PedidosToolStripMenuItem_Click);
             // 
@@ -958,6 +965,7 @@
             this.actualizarPreciosFrToolStripMenuItem.Name = "actualizarPreciosFrToolStripMenuItem";
             this.actualizarPreciosFrToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
             this.actualizarPreciosFrToolStripMenuItem.Text = "Actualizar Precios Fr";
+            this.actualizarPreciosFrToolStripMenuItem.Visible = false;
             this.actualizarPreciosFrToolStripMenuItem.Click += new System.EventHandler(this.actualizarPreciosFrToolStripMenuItem_Click);
             // 
             // toolStripMenuItem15
@@ -1266,13 +1274,6 @@
             this.timer1.Enabled = true;
             this.timer1.Interval = 1000;
             this.timer1.Tick += new System.EventHandler(this.timer1_Tick);
-            // 
-            // efectivosToolStripMenuItem
-            // 
-            this.efectivosToolStripMenuItem.Name = "efectivosToolStripMenuItem";
-            this.efectivosToolStripMenuItem.Size = new System.Drawing.Size(180, 22);
-            this.efectivosToolStripMenuItem.Text = "Efectivos";
-            this.efectivosToolStripMenuItem.Click += new System.EventHandler(this.efectivosToolStripMenuItem_Click);
             // 
             // frmMain
             // 

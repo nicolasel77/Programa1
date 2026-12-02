@@ -13,9 +13,14 @@ namespace Programa1.Carga.Varios
     public partial class frmVenta_Productos : Form
     {
         Estadisticas_Sucursales es = new Estadisticas_Sucursales();
+        private C1.Win.C1FlexGrid.CellStyle estiloFaltante;
+
         public frmVenta_Productos()
         {
             InitializeComponent();
+            estiloFaltante = grd.Styles.Add("FaltantePositivo");
+            estiloFaltante.BackColor = Color.MistyRose;
+
             Semanas sem = new Semanas();
             Herramientas.Herramientas h = new Herramientas.Herramientas();
             h.Llenar_List(lstSemanas, sem.Fechas(), "dd/MM/yyy");
@@ -45,7 +50,21 @@ namespace Programa1.Carga.Varios
                     dt = es.Ventas_KilosProdSuc((byte)nuSemanas.Value, cProductos1.Cadena("Prod"));
                 }
 
+                if (dt != null)
+                {
+                    dt.Columns.Add("Faltante", typeof(double), "IIF(Promedio > Stock, Promedio - Stock, 0)");
+                }
+
                 grd.MostrarDatos(dt, true, false); ;
+
+                int columnaFaltante = grd.get_ColIndex("Faltante");
+                for (int r = 0; r < dt.Rows.Count; r++)
+                {
+                    if (Convert.ToDouble(dt.Rows[r]["Faltante"]) > 0)
+                    {
+                        grd.Grd.SetCellStyle(r + 1, columnaFaltante, estiloFaltante);
+                    }
+                }
 
                 for (int c = 2; c <= grd.Cols - 1; c++)
                 {

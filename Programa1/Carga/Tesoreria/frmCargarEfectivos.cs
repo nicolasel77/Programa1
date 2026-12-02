@@ -44,7 +44,7 @@
 
         private void grdEfectivos_Editado(short f, short c, object a)
         {
-            // Solo se puede editar la columna Cargado, la columan Seleccionar es para marcar los registros a cargar
+            // Solo se puede editar la columna Cargado, la columan Seleccionar es para marcar los registros a cargar            
             if (grdEfectivos.Columnas[c].Name == "Cargado")
             {
                 Efectivos ef = new Efectivos();

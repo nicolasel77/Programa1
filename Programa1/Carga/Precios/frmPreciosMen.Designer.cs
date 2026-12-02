@@ -31,8 +31,13 @@
             this.splitContainer1 = new System.Windows.Forms.SplitContainer();
             this.panel1 = new System.Windows.Forms.Panel();
             this.grd = new Grilla2.SpeedGrilla();
+            this.cmdPorcentaje = new System.Windows.Forms.Button();
             this.cmdActualizar_Franquicia = new System.Windows.Forms.Button();
             this.panel2 = new System.Windows.Forms.Panel();
+            this.cmdBorrar = new Programa1.Controles.cBoton();
+            this.cmdImprimir = new Programa1.Controles.cBoton();
+            this.cmdGuardarFran = new Programa1.Controles.cBoton();
+            this.cmdGuardar = new Programa1.Controles.cBoton();
             this.label4 = new System.Windows.Forms.Label();
             this.label3 = new System.Windows.Forms.Label();
             this.label2 = new System.Windows.Forms.Label();
@@ -42,11 +47,6 @@
             this.lstTipos = new System.Windows.Forms.ListBox();
             this.lstFranquicia = new System.Windows.Forms.ListBox();
             this.lstFechas = new System.Windows.Forms.ListBox();
-            this.cmdPorcentaje = new System.Windows.Forms.Button();
-            this.cmdBorrar = new Programa1.Controles.cBoton();
-            this.cmdImprimir = new Programa1.Controles.cBoton();
-            this.cmdGuardarFran = new Programa1.Controles.cBoton();
-            this.cmdGuardar = new Programa1.Controles.cBoton();
             this.Suc = new Programa1.Controles.cSucursales();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer1)).BeginInit();
             this.splitContainer1.Panel1.SuspendLayout();
@@ -138,6 +138,18 @@
             this.grd.Editado += new Grilla2.SpeedGrilla.EditadoEventHandler(this.grd_Editado);
             this.grd.KeyPress += new Grilla2.SpeedGrilla.KeyPressEventHandler(this.grd_KeyPress);
             // 
+            // cmdPorcentaje
+            // 
+            this.cmdPorcentaje.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
+            this.cmdPorcentaje.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.cmdPorcentaje.Location = new System.Drawing.Point(223, 234);
+            this.cmdPorcentaje.Name = "cmdPorcentaje";
+            this.cmdPorcentaje.Size = new System.Drawing.Size(75, 23);
+            this.cmdPorcentaje.TabIndex = 17;
+            this.cmdPorcentaje.Text = "Calcular %";
+            this.cmdPorcentaje.UseVisualStyleBackColor = true;
+            this.cmdPorcentaje.Click += new System.EventHandler(this.cmdPorcentaje_Click);
+            // 
             // cmdActualizar_Franquicia
             // 
             this.cmdActualizar_Franquicia.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
@@ -148,6 +160,7 @@
             this.cmdActualizar_Franquicia.TabIndex = 15;
             this.cmdActualizar_Franquicia.Text = "Actualizar precios franquicia";
             this.cmdActualizar_Franquicia.UseVisualStyleBackColor = true;
+            this.cmdActualizar_Franquicia.Visible = false;
             this.cmdActualizar_Franquicia.Click += new System.EventHandler(this.cmdActualizar_Franquicia_Click);
             // 
             // panel2
@@ -162,6 +175,46 @@
             this.panel2.Name = "panel2";
             this.panel2.Size = new System.Drawing.Size(179, 243);
             this.panel2.TabIndex = 14;
+            // 
+            // cmdBorrar
+            // 
+            this.cmdBorrar.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.cmdBorrar.Location = new System.Drawing.Point(12, 148);
+            this.cmdBorrar.Name = "cmdBorrar";
+            this.cmdBorrar.Size = new System.Drawing.Size(154, 40);
+            this.cmdBorrar.TabIndex = 3;
+            this.cmdBorrar.Texto = "Borrar";
+            this.cmdBorrar.Click += new System.EventHandler(this.cmdBorrar_Click);
+            // 
+            // cmdImprimir
+            // 
+            this.cmdImprimir.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.cmdImprimir.Location = new System.Drawing.Point(12, 194);
+            this.cmdImprimir.Name = "cmdImprimir";
+            this.cmdImprimir.Size = new System.Drawing.Size(154, 40);
+            this.cmdImprimir.TabIndex = 3;
+            this.cmdImprimir.Texto = "Imprimir";
+            this.cmdImprimir.Click += new System.EventHandler(this.cmdImprimir_Click);
+            // 
+            // cmdGuardarFran
+            // 
+            this.cmdGuardarFran.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.cmdGuardarFran.Location = new System.Drawing.Point(12, 59);
+            this.cmdGuardarFran.Name = "cmdGuardarFran";
+            this.cmdGuardarFran.Size = new System.Drawing.Size(154, 40);
+            this.cmdGuardarFran.TabIndex = 3;
+            this.cmdGuardarFran.Texto = "Guardar Fr";
+            this.cmdGuardarFran.Click += new System.EventHandler(this.cmdGuardarFran_Click);
+            // 
+            // cmdGuardar
+            // 
+            this.cmdGuardar.BackColor = System.Drawing.Color.WhiteSmoke;
+            this.cmdGuardar.Location = new System.Drawing.Point(12, 13);
+            this.cmdGuardar.Name = "cmdGuardar";
+            this.cmdGuardar.Size = new System.Drawing.Size(154, 40);
+            this.cmdGuardar.TabIndex = 3;
+            this.cmdGuardar.Texto = "Guardar";
+            this.cmdGuardar.Click += new System.EventHandler(this.cmdGuardar_Click);
             // 
             // label4
             // 
@@ -230,7 +283,7 @@
             this.chValoresCero.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
             this.chValoresCero.AutoSize = true;
             this.chValoresCero.Depth = 0;
-            this.chValoresCero.Font = new System.Drawing.Font("Microsoft Sans Serif", 10F);
+            this.chValoresCero.Font = new System.Drawing.Font("Roboto", 10F);
             this.chValoresCero.Location = new System.Drawing.Point(408, 648);
             this.chValoresCero.Margin = new System.Windows.Forms.Padding(0);
             this.chValoresCero.MouseLocation = new System.Drawing.Point(-1, -1);
@@ -287,58 +340,6 @@
             this.lstFechas.TabIndex = 2;
             this.lstFechas.SelectedIndexChanged += new System.EventHandler(this.lstFechas_SelectedIndexChanged);
             // 
-            // cmdPorcentaje
-            // 
-            this.cmdPorcentaje.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Left)));
-            this.cmdPorcentaje.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.cmdPorcentaje.Location = new System.Drawing.Point(223, 234);
-            this.cmdPorcentaje.Name = "cmdPorcentaje";
-            this.cmdPorcentaje.Size = new System.Drawing.Size(75, 23);
-            this.cmdPorcentaje.TabIndex = 17;
-            this.cmdPorcentaje.Text = "Calcular %";
-            this.cmdPorcentaje.UseVisualStyleBackColor = true;
-            this.cmdPorcentaje.Click += new System.EventHandler(this.cmdPorcentaje_Click);
-            // 
-            // cmdBorrar
-            // 
-            this.cmdBorrar.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.cmdBorrar.Location = new System.Drawing.Point(12, 148);
-            this.cmdBorrar.Name = "cmdBorrar";
-            this.cmdBorrar.Size = new System.Drawing.Size(154, 40);
-            this.cmdBorrar.TabIndex = 3;
-            this.cmdBorrar.Texto = "Borrar";
-            this.cmdBorrar.Click += new System.EventHandler(this.cmdBorrar_Click);
-            // 
-            // cmdImprimir
-            // 
-            this.cmdImprimir.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.cmdImprimir.Location = new System.Drawing.Point(12, 194);
-            this.cmdImprimir.Name = "cmdImprimir";
-            this.cmdImprimir.Size = new System.Drawing.Size(154, 40);
-            this.cmdImprimir.TabIndex = 3;
-            this.cmdImprimir.Texto = "Imprimir";
-            this.cmdImprimir.Click += new System.EventHandler(this.cmdImprimir_Click);
-            // 
-            // cmdGuardarFran
-            // 
-            this.cmdGuardarFran.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.cmdGuardarFran.Location = new System.Drawing.Point(12, 59);
-            this.cmdGuardarFran.Name = "cmdGuardarFran";
-            this.cmdGuardarFran.Size = new System.Drawing.Size(154, 40);
-            this.cmdGuardarFran.TabIndex = 3;
-            this.cmdGuardarFran.Texto = "Guardar Fr";
-            this.cmdGuardarFran.Click += new System.EventHandler(this.cmdGuardarFran_Click);
-            // 
-            // cmdGuardar
-            // 
-            this.cmdGuardar.BackColor = System.Drawing.Color.WhiteSmoke;
-            this.cmdGuardar.Location = new System.Drawing.Point(12, 13);
-            this.cmdGuardar.Name = "cmdGuardar";
-            this.cmdGuardar.Size = new System.Drawing.Size(154, 40);
-            this.cmdGuardar.TabIndex = 3;
-            this.cmdGuardar.Texto = "Guardar";
-            this.cmdGuardar.Click += new System.EventHandler(this.cmdGuardar_Click);
-            // 
             // Suc
             // 
             this.Suc.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
@@ -347,7 +348,7 @@
             this.Suc.Filtro_In = "";
             this.Suc.Location = new System.Drawing.Point(2, 3);
             this.Suc.Mostrar_Botones = false;
-            this.Suc.Mostrar_Tipo = false;
+            this.Suc.Mostrar_Tipo = true;
             this.Suc.Name = "Suc";
             this.Suc.selectionMode = System.Windows.Forms.SelectionMode.One;
             this.Suc.Size = new System.Drawing.Size(215, 678);

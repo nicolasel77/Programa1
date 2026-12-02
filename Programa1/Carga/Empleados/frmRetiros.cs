@@ -509,5 +509,10 @@
         {
             Cargar_Datos();
         }
+
+        private void frmRetiros_Load(object sender, EventArgs e)
+        {
+
+        }
     }
 }
