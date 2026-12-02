@@ -537,9 +537,11 @@
                     Venta.Fecha = Venta.Fecha.AddDays(1);
 
                     Venta.precios.Fecha = Venta.Fecha;
+                    Venta.precios_fr.Fecha = Venta.Fecha;
                     Venta.precios_Proveedores.Fecha = Venta.Fecha;
 
                     Venta.CostoVenta = Venta.precios.Buscar();
+                    Venta.CostoFranquicia = Venta.precios_fr.Buscar();
 
                     Venta.CostoCompra = Venta.precios_Proveedores.Buscar();
                     break;
@@ -600,6 +602,10 @@
                 Venta.precios.Sucursal = Venta.Sucursal;
                 Venta.precios.Producto = Venta.Producto;
 
+                Venta.precios_fr.Fecha = Venta.Fecha;
+                Venta.precios_fr.Sucursal = Venta.Sucursal.ID;
+                Venta.precios_fr.Producto = Venta.Producto.ID;
+
                 Venta.precios_Proveedores.Fecha = Venta.Fecha;
                 Venta.precios_Proveedores.Proveedor = Venta.Proveedor;
                 Venta.precios_Proveedores.Producto = Venta.Producto;
@@ -621,6 +627,10 @@
                 Venta.precios.Fecha = Venta.Fecha;
                 Venta.precios.Sucursal = Venta.Sucursal;
                 Venta.precios.Producto = Venta.Producto;
+
+                Venta.precios_fr.Fecha = Venta.Fecha;
+                Venta.precios_fr.Sucursal = Venta.Sucursal.ID;
+                Venta.precios_fr.Producto = Venta.Producto.ID;
 
                 Venta.precios_Proveedores.Fecha = Venta.Fecha;
                 Venta.precios_Proveedores.Proveedor = Venta.Proveedor;
@@ -650,6 +660,7 @@
                                     Venta.Fecha = Venta.Fecha.AddDays(1);
 
                                     Venta.precios.Fecha = Venta.Fecha;
+                                    Venta.precios_fr.Fecha = Venta.Fecha;
                                     Venta.precios_Proveedores.Fecha = Venta.Fecha;
 
                                     grdVenta.set_Texto(grdVenta.Row, c_Fecha, Venta.Fecha);
