@@ -1255,6 +1255,7 @@
     </Compile>
     <Compile Include="Herramientas\c_Base_Access.cs" />
     <Compile Include="Herramientas\Herramientas.cs" />
+    <Compile Include="AvisoVersion.cs" />
     <Compile Include="clsMain.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
