@@ -213,6 +213,18 @@
                 precios.Producto = Ventas.Producto;
                 preciosPr.Producto = Ventas.Producto;
 
+                // Costo franquicia: se recalcula solo si cambia fecha, sucursal o producto;
+                // si no, se conserva el que ya tenía la venta.
+                if (chFecha.Checked || chSucursal.Checked || chProd.Checked)
+                {
+                    Ventas.precios_fr.Fecha = Ventas.Fecha;
+                    Ventas.precios_fr.Sucursal = Ventas.Sucursal.ID;
+                    Ventas.precios_fr.Producto = Ventas.Producto.ID;
+                    float cfr = Ventas.precios_fr.Buscar();
+                    grdResultado.set_Texto(f, grdResultado.get_ColIndex("Costo_FR"), cfr);
+                    grdResultado.set_Texto(f, grdResultado.get_ColIndex("Total_FR"), cfr * Ventas.Kilos);
+                }
+
                 if (chDescripcion.Checked)
                 {
                     Ventas.Descripcion = txtDescripcion.Text;
@@ -345,6 +357,9 @@
                 Ventas.Cantidad = Convert.ToSingle(grdResultado.get_Texto(f, grdResultado.get_ColIndex("Cantidad")));
                 Ventas.Kilos = Convert.ToSingle(grdResultado.get_Texto(f, grdResultado.get_ColIndex("Kilos")));
                 Ventas.Camion.ID = Convert.ToInt16(grdResultado.get_Texto(f, grdResultado.get_ColIndex("ID_Camion")));
+                // Sin esto se grababa el costo franquicia que quedaba en memoria (0) en todas las filas
+                float.TryParse(Convert.ToString(grdResultado.get_Texto(f, grdResultado.get_ColIndex("Costo_FR"))), out float costoFr);
+                Ventas.CostoFranquicia = costoFr;
                 Ventas.Actualizar();
             }
             this.Close();

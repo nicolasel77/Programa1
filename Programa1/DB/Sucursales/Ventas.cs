@@ -200,7 +200,9 @@ namespace Programa1.DB
                 Cantidad = Convert.ToSingle(dr["Cantidad"]);
                 CostoVenta = Convert.ToSingle(dr["Costo_Venta"]);
                 CostoCompra = Convert.ToSingle(dr["Costo_Compra"]);
-                precios_fr.Precio = Convert.ToSingle(dr["Costo_Franquicia"]);
+                precios_fr.Precio = dr["Costo_Franquicia"] == DBNull.Value ? 0 : Convert.ToSingle(dr["Costo_Franquicia"]);
+                // Guardar el costo franquicia de la fila: Actualizar() lo regraba al editar cualquier columna
+                CostoFranquicia = precios_fr.Precio;
                 Kilos = Convert.ToSingle(dr["Kilos"]);
                 Bloqueado = Convert.ToBoolean(dr["Bloqueado"]);
 
@@ -218,6 +220,7 @@ namespace Programa1.DB
                 CostoCompra = 0;
                 CostoVenta = 0;
                 precios_fr.Precio = 0;
+                CostoFranquicia = 0;
                 Kilos = 0;
                 Bloqueado = false;
             }
