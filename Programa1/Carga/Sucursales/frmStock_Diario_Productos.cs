@@ -5,9 +5,10 @@
     using System.Windows.Forms;
 
     /// <summary>
-    /// Ver y corregir los kilos por producto del Stock Carne/Pollo (productos con PedirStock = 1)
-    /// que cargan las sucursales en Sistema-Web. Las filas las crea la sucursal; acá solo se
-    /// modifican los kilos o se borra un registro. Los totales de Stock_Diario se recalculan solos.
+    /// Stock diario: ver y editar los kilos de todos los productos que cargan las sucursales
+    /// en Sistema-Web (tabla Stock_Diario_Productos). Se puede agregar un producto en la última
+    /// fila (Fecha, Suc, Producto, Kilos), cambiar el producto o los kilos y borrar con Supr.
+    /// Los totales de Stock_Diario (Carne/Pollo que muestra el inicio de la web) se recalculan solos.
     /// </summary>
     public partial class frmStock_Diario_Productos : Form
     {
@@ -42,6 +43,10 @@
             c_Modificado = Convert.ToByte(grdStock.get_ColIndex("Modificado"));
 
             formato_Grilla();
+
+            //El intercambio de columnas para estas teclas
+            grdStock.AgregarTeclas(Convert.ToInt32(Keys.Multiply), c_IdProd, c_Kilos);
+
             Totales();
         }
 
@@ -87,8 +92,9 @@
             string s = Armar_Cadena();
             grdStock.MostrarDatos(Stock.Datos_Vista(s, "*", Orden), true);
             formato_Grilla();
+            Preparar_Fila_Nueva();
             Totales();
-            grdStock.ActivarCelda(1, c_Kilos);
+            grdStock.ActivarCelda(grdStock.Rows - 1, c_Fecha);
             grdStock.Focus();
 
             this.Cursor = Cursors.Default;
@@ -111,7 +117,7 @@
             grdStock.set_ColW(c_IdSuc, 30);
             grdStock.set_ColW(c_IdSuc + 1, 120);
             grdStock.set_ColW(c_IdProd, 40);
-            grdStock.set_ColW(c_IdProd + 1, 160);
+            grdStock.set_ColW(c_IdProd + 1, 180);
             grdStock.set_ColW(c_Kilos, 80);
             grdStock.set_ColW(c_Modificado, 110);
 
@@ -126,17 +132,30 @@
             grdStock.set_Texto(0, c_Kilos, "Kilos");
         }
 
+        // Fila vacía del final: misma fecha y sucursal que la anterior (o la del filtro),
+        // así se pueden cargar varios productos seguidos del mismo día
+        private void Preparar_Fila_Nueva()
+        {
+            int f = grdStock.Rows - 1;
+            if (Entero(grdStock.get_Texto(f, c_Id)) != 0) return;
+
+            if (f > 1)
+            {
+                grdStock.set_Texto(f, c_Fecha, grdStock.get_Texto(f - 1, c_Fecha));
+                grdStock.set_Texto(f, c_IdSuc, grdStock.get_Texto(f - 1, c_IdSuc));
+                grdStock.set_Texto(f, c_IdSuc + 1, grdStock.get_Texto(f - 1, c_IdSuc + 1));
+            }
+            else
+            {
+                grdStock.set_Texto(f, c_Fecha, cFecha.fecha_Actual);
+            }
+        }
+
         // Lee un número de la grilla (0 si la celda está vacía, como en la última fila)
         private static int Entero(object o)
         {
             int.TryParse(Convert.ToString(o), out int n);
             return n;
-        }
-
-        // Pollo = productos 300 a 399, igual que los totales de Stock_Diario
-        private static bool Es_Pollo(int idProducto)
-        {
-            return idProducto >= 300 && idProducto <= 399;
         }
 
         private void Sumar(int filaInicio, int filaFin)
@@ -148,11 +167,11 @@
             {
                 if (Entero(grdStock.get_Texto(i, c_Id)) == 0) continue;
                 double.TryParse(Convert.ToString(grdStock.get_Texto(i, c_Kilos)), out double kilos);
-                if (Es_Pollo(Entero(grdStock.get_Texto(i, c_IdProd)))) p += kilos; else k += kilos;
+                if (Stock_Diario_Productos.Es_Pollo(Entero(grdStock.get_Texto(i, c_IdProd)))) p += kilos; else k += kilos;
                 c++;
             }
             lblCant.Text = $"Registros: {c:N0}";
-            lblTotal.Text = $"Carne: {k:N2}";
+            lblTotal.Text = $"Kilos: {k + p:N2}";
             lblPollo.Text = $"Pollo: {p:N2}";
         }
 
@@ -180,42 +199,181 @@
             cmdMostrar.PerformClick();
         }
 
+        private bool Leer_Kilos(object a, out decimal kilos)
+        {
+            if (decimal.TryParse(Convert.ToString(a), out kilos) && kilos >= 0)
+            {
+                return true;
+            }
+            Mensaje("Ingrese un número de kilos válido (mayor o igual a 0).");
+            grdStock.ErrorEnTxt();
+            return false;
+        }
+
         private void GrdStock_Editado(short f, short c, object a)
         {
             int id = Entero(grdStock.get_Texto(f, c_Id));
+            bool nueva = id == 0 && f == grdStock.Rows - 1;
 
-            if (c != c_Kilos || id == 0)
+            if (!nueva && (c == c_Fecha || c == c_IdSuc))
             {
-                Mensaje("Solo se pueden corregir los kilos. Los productos los carga la sucursal en Sistema Web.");
+                Mensaje("La fecha y la sucursal no se cambian: borre el registro y cárguelo de nuevo.");
                 grdStock.ErrorEnTxt();
                 return;
             }
 
-            if (Stock.Fecha_Cerrada(Stock.Fecha_Registro(id)))
+            if (c == c_Fecha)
             {
-                Mensaje("La fecha ingresada se encuentra cerrada.");
-                return;
+                if (!DateTime.TryParse(Convert.ToString(a), out DateTime df))
+                {
+                    Mensaje("Ingrese una fecha válida.");
+                    grdStock.ErrorEnTxt();
+                }
+                else if (Stock.Fecha_Cerrada(df))
+                {
+                    Mensaje("La fecha ingresada se encuentra cerrada.");
+                    grdStock.ErrorEnTxt();
+                }
+                else
+                {
+                    Stock.Fecha = df;
+                    grdStock.set_Texto(f, c, df);
+                    grdStock.ActivarCelda(f, c_IdSuc);
+                }
             }
-
-            if (!decimal.TryParse(Convert.ToString(a), out decimal kilos) || kilos < 0)
+            else if (c == c_IdSuc)
             {
-                Mensaje("Ingrese un número de kilos válido (mayor o igual a 0).");
-                grdStock.ErrorEnTxt();
-                return;
+                Stock.Sucursal.ID = Entero(a);
+                if (Stock.Sucursal.Existe() == false)
+                {
+                    Mensaje("No se encontró la sucursal " + Convert.ToString(a));
+                    grdStock.ErrorEnTxt();
+                }
+                else
+                {
+                    grdStock.set_Texto(f, c, Stock.Sucursal.ID);
+                    grdStock.set_Texto(f, c + 1, Stock.Sucursal.Nombre);
+                    grdStock.ActivarCelda(f, c_IdProd);
+                }
             }
-
-            if (Stock.Actualizar_Kilos(id, kilos))
+            else if (c == c_IdProd)
             {
-                grdStock.set_Texto(f, c, kilos);
-                grdStock.set_Texto(f, c_Modificado, DateTime.Now);
-                if (f < grdStock.Rows - 1) grdStock.ActivarCelda(f + 1, c_Kilos);
+                int idProd = Entero(a);
+                Productos prod = new Productos { ID = idProd };
+                if (idProd == 0 || prod.Existe() == false)
+                {
+                    Mensaje("No se encontró el producto " + Convert.ToString(a));
+                    grdStock.ErrorEnTxt();
+                    return;
+                }
+
+                if (nueva)
+                {
+                    Stock.Fecha = Convert.ToDateTime(grdStock.get_Texto(f, c_Fecha));
+                    Stock.Sucursal.ID = Entero(grdStock.get_Texto(f, c_IdSuc));
+                }
+                if (Stock.Existe_Dato(idProd, id))
+                {
+                    Mensaje("Ese producto ya está cargado para esa fecha y sucursal.");
+                    grdStock.ErrorEnTxt();
+                    return;
+                }
+
+                if (!nueva)
+                {
+                    if (Stock.Fecha_Cerrada(Stock.Fecha))
+                    {
+                        Mensaje("La fecha ingresada se encuentra cerrada.");
+                        return;
+                    }
+                    if (!Stock.Actualizar_Producto(id, idProd)) return;
+                    grdStock.set_Texto(f, c_Modificado, DateTime.Now);
+                }
+
+                Stock.Producto.ID = idProd;
+                grdStock.set_Texto(f, c, idProd);
+                grdStock.set_Texto(f, c + 1, prod.Nombre);
+                grdStock.ActivarCelda(f, c_Kilos);
                 Totales();
+            }
+            else if (c == c_Kilos)
+            {
+                if (!Leer_Kilos(a, out decimal kilos)) return;
+
+                if (nueva)
+                {
+                    // Fila nueva: se graba al completar los kilos
+                    Stock.Fecha = Convert.ToDateTime(grdStock.get_Texto(f, c_Fecha));
+                    Stock.Sucursal.ID = Entero(grdStock.get_Texto(f, c_IdSuc));
+                    Stock.Producto.ID = Entero(grdStock.get_Texto(f, c_IdProd));
+
+                    if (Stock.Sucursal.ID == 0 || Stock.Producto.ID == 0)
+                    {
+                        Mensaje("Complete la sucursal y el producto antes de los kilos.");
+                        grdStock.ActivarCelda(f, Stock.Sucursal.ID == 0 ? c_IdSuc : c_IdProd);
+                        return;
+                    }
+                    if (Stock.Fecha_Cerrada(Stock.Fecha))
+                    {
+                        Mensaje("La fecha ingresada se encuentra cerrada.");
+                        return;
+                    }
+                    if (Stock.Existe_Dato(Stock.Producto.ID, 0))
+                    {
+                        Mensaje("Ese producto ya está cargado para esa fecha y sucursal.");
+                        grdStock.ActivarCelda(f, c_IdProd);
+                        return;
+                    }
+
+                    Stock.Kilos = kilos;
+                    Stock.Agregar();
+                    if (Stock.ID == 0) { return; }
+
+                    grdStock.set_Texto(f, c, kilos);
+                    grdStock.set_Texto(f, c_Id, Stock.ID);
+                    grdStock.set_Texto(f, c_Modificado, DateTime.Now);
+                    grdStock.AgregarFila();
+                    Preparar_Fila_Nueva();
+                    grdStock.ActivarCelda(f + 1, c_IdProd);
+                }
+                else
+                {
+                    if (Stock.Fecha_Cerrada(Stock.Fecha))
+                    {
+                        Mensaje("La fecha ingresada se encuentra cerrada.");
+                        return;
+                    }
+                    if (!Stock.Actualizar_Kilos(id, kilos)) return;
+
+                    grdStock.set_Texto(f, c, kilos);
+                    grdStock.set_Texto(f, c_Modificado, DateTime.Now);
+                    grdStock.ActivarCelda(f + 1, c_Kilos);
+                }
+                Totales();
+            }
+            else
+            {
+                Mensaje("Esa columna no se edita.");
+                grdStock.ErrorEnTxt();
             }
         }
 
         private void GrdStock_CambioFila(short Fila)
         {
-            Stock.ID = Entero(grdStock.get_Texto(Fila, c_Id));
+            int i = Entero(grdStock.get_Texto(Fila, c_Id));
+            if (i > 0)
+            {
+                Stock.Cargar_Fila(i);
+            }
+            else
+            {
+                Stock.ID = 0;
+                DateTime.TryParse(Convert.ToString(grdStock.get_Texto(Fila, c_Fecha)), out DateTime df);
+                Stock.Fecha = df;
+                Stock.Sucursal.ID = Entero(grdStock.get_Texto(Fila, c_IdSuc));
+                Stock.Producto.ID = Entero(grdStock.get_Texto(Fila, c_IdProd));
+                Stock.Kilos = 0;
+            }
         }
 
         private void GrdStock_KeyUp(object sender, short e)
@@ -226,13 +384,15 @@
                     int id = Entero(grdStock.get_Texto(grdStock.Row, c_Id));
                     if (id != 0)
                     {
-                        if (Stock.Fecha_Cerrada(Stock.Fecha_Registro(id)) == false)
+                        Stock.Cargar_Fila(id);
+                        if (Stock.Fecha_Cerrada(Stock.Fecha) == false)
                         {
                             if (MessageBox.Show($"¿Esta segura/o de borrar el registro?", "Borrar", MessageBoxButtons.YesNoCancel, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) == DialogResult.Yes)
                             {
                                 if (Stock.Borrar_Registro(id))
                                 {
                                     grdStock.BorrarFila(grdStock.Row);
+                                    GrdStock_CambioFila(Convert.ToInt16(grdStock.Row));
                                     Totales();
                                 }
                             }
