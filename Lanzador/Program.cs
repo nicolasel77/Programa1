@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using System.Threading;
@@ -79,7 +80,8 @@ namespace Lanzador
 
             if (hayLocal && versionLocal == versionRed)
             {
-                Abrir(versionLocal);
+                if (Verificar(Path.Combine(carpetaVersiones, versionRed), versionLocal))
+                    Abrir(versionLocal);
                 return;
             }
 
@@ -117,6 +119,7 @@ namespace Lanzador
                 return;
             }
 
+            if (!Verificar(Path.Combine(carpetaVersiones, versionRed), versionRed)) return;
             Abrir(versionRed);
             Limpiar(versionRed, hayLocal ? versionLocal : null);
         }
@@ -163,6 +166,85 @@ namespace Lanzador
                 fr.ShowDialog();
             }
             return error;
+        }
+
+        /// <summary>
+        /// Compara la copia local con la de la red (nombre, tamaño y fecha de cada archivo)
+        /// y vuelve a copiar lo que falte o sea distinto. Así una copia incompleta o con una
+        /// DLL vieja (por ejemplo Grilla2.dll) se arregla sola. Devuelve false si no se pudo
+        /// reparar y no conviene abrir el programa.
+        /// </summary>
+        static bool Verificar(string origen, string version)
+        {
+            string destino = CarpetaDe(version);
+            List<string> distintos;
+            try
+            {
+                distintos = Diferencias(origen, destino);
+            }
+            catch
+            {
+                return true; // Sin acceso a la red: se abre lo que hay.
+            }
+            if (distintos.Count == 0) return true;
+
+            string error = null;
+            using (frmCopiando fr = new frmCopiando("Reparando Programa1 (" + distintos.Count +
+                (distintos.Count == 1 ? " archivo" : " archivos") + ")..."))
+            {
+                fr.Shown += (s, e) =>
+                {
+                    Task.Run(() =>
+                    {
+                        try
+                        {
+                            foreach (string relativo in distintos)
+                            {
+                                string archivoOrigen = Path.Combine(origen, relativo);
+                                string archivoDestino = Path.Combine(destino, relativo);
+                                Directory.CreateDirectory(Path.GetDirectoryName(archivoDestino));
+                                if (File.Exists(archivoDestino))
+                                    File.SetAttributes(archivoDestino, FileAttributes.Normal);
+                                Reintentar(() => File.Copy(archivoOrigen, archivoDestino, true));
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            error = ex.Message;
+                        }
+                    }).ContinueWith(t => fr.BeginInvoke((Action)fr.Close));
+                };
+                fr.ShowDialog();
+            }
+
+            if (error != null)
+            {
+                MessageBox.Show("Programa1 está incompleto en esta PC y no se pudo reparar:\n" + error +
+                    "\n\nCerrá todas las ventanas de Programa1 y volvé a abrirlo.",
+                    Titulo, MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                return false;
+            }
+            return true;
+        }
+
+        /// <summary>Archivos (rutas relativas) de la red que faltan o son distintos en la copia local.</summary>
+        static List<string> Diferencias(string origen, string destino)
+        {
+            List<string> distintos = new List<string>();
+            string baseOrigen = origen.TrimEnd('\\') + "\\";
+            foreach (string archivo in Directory.GetFiles(origen, "*", SearchOption.AllDirectories))
+            {
+                string relativo = archivo.Substring(baseOrigen.Length);
+                FileInfo red = new FileInfo(archivo);
+                FileInfo local = new FileInfo(Path.Combine(destino, relativo));
+                if (!local.Exists
+                    || local.Length != red.Length
+                    || Math.Abs((local.LastWriteTimeUtc - red.LastWriteTimeUtc).TotalSeconds) > 2)
+                {
+                    distintos.Add(relativo);
+                }
+            }
+            return distintos;
         }
 
         /// <summary>
