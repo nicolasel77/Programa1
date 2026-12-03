@@ -20,32 +20,34 @@
 
         private void frmValorFranquicia_Load(object sender, EventArgs e)
         {
+            Cargar();
+        }
+
+        private void cFechas1_Cambio_Seleccion(object sender, EventArgs e)
+        {
+            Cargar();
+        }
+
+        /// <summary>
+        /// Carga las cinco grillas con el filtro de fechas elegido (sin seleccion muestra todo).
+        /// </summary>
+        private void Cargar()
+        {
             Franquicia f = new Franquicia();
-            grd.MostrarDatos(f.valores(), true, true);
-            grd.Columnas[3].Style.Format = "N2";
-            grd.AutosizeAll();
-            DateTime fecha = DateTime.Now;
-            // Buscar el lunes actual
-            while (fecha.DayOfWeek != DayOfWeek.Monday)
-            {
-                fecha = fecha.AddDays(-1);
-            }
-            
-            grdImpuestos.MostrarDatos(f.impuestos(fecha), true, true);
-            grdImpuestos.Columnas[3].Style.Format = "N2";
-            grdImpuestos.AutosizeAll();
+            string filtro = cFechas1.Cadena("Fecha");
 
-            grdGastos.MostrarDatos(f.gastos(fecha), true, true);
-            grdGastos.Columnas[3].Style.Format = "N2";
-            grdGastos.AutosizeAll();
+            Mostrar(grd, f.valores(filtro));
+            Mostrar(grdImpuestos, f.impuestos(filtro));
+            Mostrar(grdGastos, f.gastos(filtro));
+            Mostrar(grdCargasSociales, f.cargasSociales(filtro));
+            Mostrar(grdDevolucionEmpleados, f.devolucionEmpleados(cFechas1.Cadena("v.Fecha")));
+        }
 
-            grdCargasSociales.MostrarDatos(f.cargasSociales(fecha), true, true);
-            grdCargasSociales.Columnas[3].Style.Format = "N2";
-            grdCargasSociales.AutosizeAll();
-
-            grdDevolucionEmpleados.MostrarDatos(f.devolucionEmpleados(), true, true);
-            grdDevolucionEmpleados.Columnas[3].Style.Format = "N2";
-            grdDevolucionEmpleados.AutosizeAll();
+        private void Mostrar(Grilla2.SpeedGrilla g, DataTable dt)
+        {
+            g.MostrarDatos(dt, true, true);
+            g.Columnas[3].Style.Format = "N2";
+            g.AutosizeAll();
         }
 
         private void grd_Editado(short f, short c, object a)
