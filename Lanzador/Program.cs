@@ -12,8 +12,8 @@ namespace Lanzador
     ///
     /// Vive en la carpeta compartida de la red, al lado de la carpeta "Versiones".
     /// Cada usuario abre Programa1 desde este lanzador. El lanzador copia la versión
-    /// publicada a una carpeta local de la PC (%LOCALAPPDATA%\Programa1\App) y abre
-    /// Programa1 desde ahí, así la carpeta de la red nunca queda bloqueada.
+    /// publicada a una carpeta local de la PC (%LOCALAPPDATA%\Programa1\Versiones\<version>)
+    /// y abre Programa1 desde ahí, así la carpeta de la red nunca queda bloqueada.
     ///
     /// Carpeta de red:
     ///   Iniciar_Programa1.exe
@@ -33,10 +33,13 @@ namespace Lanzador
 
         static string CarpetaLocal => Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programa1");
-        static string CarpetaApp => Path.Combine(CarpetaLocal, "App");
-        static string CarpetaNueva => Path.Combine(CarpetaLocal, "App_nueva");
-        static string CarpetaVieja => Path.Combine(CarpetaLocal, "App_vieja");
-        static string ExeLocal => Path.Combine(CarpetaApp, NombreExe);
+        // Una carpeta por versión: %LOCALAPPDATA%\Programa1\Versiones\<version>\
+        // Nunca se mueve ni se pisa una carpeta en uso, así que no importa si Programa1
+        // (u otro programa como el antivirus) tiene archivos abiertos.
+        static string CarpetaVersionesLocal => Path.Combine(CarpetaLocal, "Versiones");
+        static string ArchivoActualLocal => Path.Combine(CarpetaLocal, "actual.txt");
+        static string CarpetaDe(string version) => Path.Combine(CarpetaVersionesLocal, version);
+        static string ExeDe(string version) => Path.Combine(CarpetaDe(version), NombreExe);
 
         [STAThread]
         static void Main(string[] args)
@@ -54,15 +57,15 @@ namespace Lanzador
                 Path.GetDirectoryName(Application.ExecutablePath), "Versiones");
 
             string versionRed = LeerTexto(Path.Combine(carpetaVersiones, "actual.txt"));
-            string versionLocal = LeerTexto(Path.Combine(CarpetaApp, ArchivoVersion));
-            bool hayLocal = File.Exists(ExeLocal);
+            string versionLocal = LeerTexto(ArchivoActualLocal);
+            bool hayLocal = versionLocal != "" && File.Exists(ExeDe(versionLocal));
 
             if (versionRed == "" || !Directory.Exists(Path.Combine(carpetaVersiones, versionRed)))
             {
                 // No se puede leer la carpeta de la red (o todavía no hay nada publicado).
                 if (hayLocal)
                 {
-                    Abrir();
+                    Abrir(versionLocal);
                 }
                 else
                 {
@@ -76,7 +79,7 @@ namespace Lanzador
 
             if (hayLocal && versionLocal == versionRed)
             {
-                Abrir();
+                Abrir(versionLocal);
                 return;
             }
 
@@ -91,28 +94,20 @@ namespace Lanzador
                 if (MessageBox.Show(texto, Titulo, MessageBoxButtons.YesNo, MessageBoxIcon.Question)
                     != DialogResult.Yes)
                 {
-                    Abrir();
+                    Abrir(versionLocal);
                     return;
                 }
             }
 
-            if (hayLocal && !EsperarQueSeCierre())
-            {
-                MessageBox.Show("Programa1 sigue abierto en esta PC.\n\n" +
-                    "Cerralo y volvé a abrirlo para actualizar.",
-                    Titulo, MessageBoxButtons.OK, MessageBoxIcon.Information);
-                return;
-            }
-
-            string error = Instalar(carpetaVersiones, versionRed);
+            string error = Instalar(carpetaVersiones, versionRed, hayLocal);
             if (error != null)
             {
-                if (File.Exists(ExeLocal))
+                if (hayLocal)
                 {
                     MessageBox.Show("No se pudo actualizar Programa1:\n" + error +
-                        "\n\nSe va a abrir la versión anterior.",
+                        "\n\nSe va a abrir la versión anterior. Probá de nuevo en un rato.",
                         Titulo, MessageBoxButtons.OK, MessageBoxIcon.Warning);
-                    Abrir();
+                    Abrir(versionLocal);
                 }
                 else
                 {
@@ -122,16 +117,18 @@ namespace Lanzador
                 return;
             }
 
-            Abrir();
+            Abrir(versionRed);
+            Limpiar(versionRed, hayLocal ? versionLocal : null);
         }
 
         /// <summary>Copia la versión de la red a la PC. Devuelve null si salió bien, o el error.</summary>
-        static string Instalar(string carpetaVersiones, string version)
+        static string Instalar(string carpetaVersiones, string version, bool actualizando)
         {
             string origen = Path.Combine(carpetaVersiones, version);
+            string destino = CarpetaDe(version);
             string error = null;
 
-            using (frmCopiando fr = new frmCopiando(File.Exists(ExeLocal)
+            using (frmCopiando fr = new frmCopiando(actualizando
                 ? "Actualizando Programa1 a la versión " + version + "..."
                 : "Instalando Programa1 en esta PC..."))
             {
@@ -141,26 +138,21 @@ namespace Lanzador
                     {
                         try
                         {
-                            Directory.CreateDirectory(CarpetaLocal);
-                            BorrarCarpeta(CarpetaNueva);
-                            CopiarCarpeta(origen, CarpetaNueva);
-                            File.WriteAllText(Path.Combine(CarpetaNueva, ArchivoVersion), version);
-                            File.WriteAllText(Path.Combine(CarpetaNueva, ArchivoLanzador), Application.ExecutablePath);
-
-                            // Reemplazo: App -> App_vieja, App_nueva -> App
-                            BorrarCarpeta(CarpetaVieja);
-                            if (Directory.Exists(CarpetaApp)) Directory.Move(CarpetaApp, CarpetaVieja);
-                            try
+                            // Si quedó copiada completa de un intento anterior, se usa tal cual.
+                            bool completa = File.Exists(Path.Combine(destino, ArchivoVersion))
+                                         && File.Exists(Path.Combine(destino, NombreExe));
+                            if (!completa)
                             {
-                                Directory.Move(CarpetaNueva, CarpetaApp);
+                                CopiarCarpeta(origen, destino);
+                                Reintentar(() => File.WriteAllText(Path.Combine(destino, ArchivoLanzador), Application.ExecutablePath));
+                                // version.txt va último: marca que la copia terminó bien.
+                                Reintentar(() => File.WriteAllText(Path.Combine(destino, ArchivoVersion), version));
                             }
-                            catch
+                            else
                             {
-                                if (!Directory.Exists(CarpetaApp) && Directory.Exists(CarpetaVieja))
-                                    Directory.Move(CarpetaVieja, CarpetaApp);
-                                throw;
+                                Reintentar(() => File.WriteAllText(Path.Combine(destino, ArchivoLanzador), Application.ExecutablePath));
                             }
-                            try { BorrarCarpeta(CarpetaVieja); } catch { /* se borra la próxima vez */ }
+                            Reintentar(() => File.WriteAllText(ArchivoActualLocal, version));
                         }
                         catch (Exception ex)
                         {
@@ -173,41 +165,38 @@ namespace Lanzador
             return error;
         }
 
-        /// <summary>Espera hasta 30 segundos a que se cierre el Programa1 local de esta PC.</summary>
-        static bool EsperarQueSeCierre()
-        {
-            for (int i = 0; i < 60; i++)
-            {
-                if (!ProgramaAbierto()) return true;
-                Thread.Sleep(500);
-            }
-            return false;
-        }
-
-        static bool ProgramaAbierto()
-        {
-            string exe = Path.GetFullPath(ExeLocal).ToLower();
-            foreach (Process p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(NombreExe)))
-            {
-                try
-                {
-                    if (p.MainModule.FileName.ToLower() == exe) return true;
-                }
-                catch
-                {
-                    // Proceso de otro usuario de Windows: no lo podemos leer y usa su propia carpeta.
-                }
-            }
-            return false;
-        }
-
-        static void Abrir()
+        /// <summary>
+        /// Borra las versiones locales viejas (deja la actual y la anterior). Lo que esté en uso
+        /// se saltea y se borra en otra actualización. También borra la carpeta App del esquema anterior.
+        /// </summary>
+        static void Limpiar(string actual, string anterior)
         {
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo(ExeLocal)
+                foreach (string carpeta in Directory.GetDirectories(CarpetaVersionesLocal))
                 {
-                    WorkingDirectory = CarpetaApp,
+                    string nombre = Path.GetFileName(carpeta);
+                    if (nombre == actual || nombre == anterior) continue;
+                    try { BorrarCarpeta(carpeta); } catch { }
+                }
+                foreach (string vieja in new[] { "App", "App_nueva", "App_vieja" })
+                {
+                    try { BorrarCarpeta(Path.Combine(CarpetaLocal, vieja)); } catch { }
+                }
+            }
+            catch
+            {
+                // Limpiar nunca debe molestar al usuario.
+            }
+        }
+
+        static void Abrir(string version)
+        {
+            try
+            {
+                ProcessStartInfo psi = new ProcessStartInfo(ExeDe(version))
+                {
+                    WorkingDirectory = CarpetaDe(version),
                     UseShellExecute = true
                 };
                 Process.Start(psi);
@@ -216,6 +205,32 @@ namespace Lanzador
             {
                 MessageBox.Show("No se pudo abrir Programa1:\n" + ex.Message,
                     Titulo, MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+        }
+
+        /// <summary>
+        /// Repite una operación de archivos unos segundos si el archivo está ocupado
+        /// (por ejemplo, el antivirus revisando un archivo recién copiado).
+        /// </summary>
+        static void Reintentar(Action accion)
+        {
+            for (int intento = 1; ; intento++)
+            {
+                try
+                {
+                    accion();
+                    return;
+                }
+                catch (IOException)
+                {
+                    if (intento >= 10) throw;
+                    Thread.Sleep(1000);
+                }
+                catch (UnauthorizedAccessException)
+                {
+                    if (intento >= 10) throw;
+                    Thread.Sleep(1000);
+                }
             }
         }
 
@@ -236,7 +251,8 @@ namespace Lanzador
             Directory.CreateDirectory(destino);
             foreach (string archivo in Directory.GetFiles(origen))
             {
-                File.Copy(archivo, Path.Combine(destino, Path.GetFileName(archivo)), true);
+                string archivoDestino = Path.Combine(destino, Path.GetFileName(archivo));
+                Reintentar(() => File.Copy(archivo, archivoDestino, true));
             }
             foreach (string carpeta in Directory.GetDirectories(origen))
             {
