@@ -6,8 +6,12 @@
     class clsMain
     {
         [STAThread]
-        static public void Main()
+        static public void Main(string[] args)
         {
+            // Si se abrió el exe local directo (por ejemplo desde un ícono anclado en la barra
+            // de tareas), se pasa por Iniciar_Programa1.exe para tomar la versión vigente.
+            if (AvisoVersion.AbrirDesdeLanzador(args)) return;
+
             Usuarios usuario = new Usuarios();
             usuario.Nombre = System.Environment.UserName;
             //usuario.Nombre = "Brichu";

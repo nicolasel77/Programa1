@@ -259,11 +259,11 @@ namespace Lanzador
                 {
                     string nombre = Path.GetFileName(carpeta);
                     if (nombre == actual || nombre == anterior) continue;
-                    try { BorrarCarpeta(carpeta); } catch { }
+                    BorrarSiEstaLibre(carpeta);
                 }
                 foreach (string vieja in new[] { "App", "App_nueva", "App_vieja" })
                 {
-                    try { BorrarCarpeta(Path.Combine(CarpetaLocal, vieja)); } catch { }
+                    BorrarSiEstaLibre(Path.Combine(CarpetaLocal, vieja));
                 }
             }
             catch
@@ -272,14 +272,45 @@ namespace Lanzador
             }
         }
 
+        /// <summary>
+        /// Borra una carpeta de versión vieja solo si ningún Programa1.exe de ahí está abierto.
+        /// Antes se borraba "lo que se pudiera" y quedaba un Programa1.exe sin sus DLLs: si alguien
+        /// lo abría (por ejemplo desde un ícono anclado en la barra de tareas) fallaba con Grilla2,
+        /// MaterialSkin, etc. Ahora se borra el exe primero y, si no se puede, no se toca nada.
+        /// </summary>
+        static void BorrarSiEstaLibre(string carpeta)
+        {
+            try
+            {
+                if (!Directory.Exists(carpeta)) return;
+                string[] exes = Directory.GetFiles(carpeta, "*.exe", SearchOption.TopDirectoryOnly);
+                foreach (string exe in exes)
+                {
+                    // Un exe en ejecución no se puede abrir en exclusiva.
+                    using (new FileStream(exe, FileMode.Open, FileAccess.ReadWrite, FileShare.None)) { }
+                }
+                foreach (string exe in exes)
+                {
+                    File.SetAttributes(exe, FileAttributes.Normal);
+                    File.Delete(exe);
+                }
+                BorrarCarpeta(carpeta);
+            }
+            catch
+            {
+                // En uso: se intenta de nuevo en otra actualización.
+            }
+        }
+
         static void Abrir(string version)
         {
             try
             {
-                ProcessStartInfo psi = new ProcessStartInfo(ExeDe(version))
+                // "/lanzador" le avisa a Programa1 que ya viene del lanzador (ver clsMain).
+                ProcessStartInfo psi = new ProcessStartInfo(ExeDe(version), "/lanzador")
                 {
                     WorkingDirectory = CarpetaDe(version),
-                    UseShellExecute = true
+                    UseShellExecute = false
                 };
                 Process.Start(psi);
             }

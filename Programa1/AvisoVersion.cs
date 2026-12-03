@@ -28,6 +28,63 @@
         readonly string archivoActual;
         bool controlando;
 
+        /// <summary>
+        /// Si Programa1 está instalado por el lanzador (%LOCALAPPDATA%\Programa1) pero se abrió
+        /// sin pasar por él, abre Iniciar_Programa1.exe y devuelve true para que este se cierre.
+        /// El lanzador abre Programa1 con "/lanzador", y en ese caso no hace nada.
+        /// </summary>
+        public static bool AbrirDesdeLanzador(string[] args)
+        {
+            try
+            {
+                foreach (string a in args)
+                {
+                    if (a.Trim().ToLower() == "/lanzador") return false;
+                }
+                // Evita dar vueltas si el lanzador de la red todavía es uno viejo que no pasa "/lanzador".
+                if (Environment.GetEnvironmentVariable("PROGRAMA1_REDIRIGIDO") == "1") return false;
+
+                string carpetaLocal = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programa1");
+                string carpeta = Path.GetFullPath(AppDomain.CurrentDomain.BaseDirectory);
+                if (!carpeta.StartsWith(carpetaLocal + "\\", StringComparison.OrdinalIgnoreCase)) return false;
+
+                // lanzador.txt de esta carpeta o, si no está (copia vieja), de la versión vigente.
+                string lanzador = Leer(Path.Combine(carpeta, "lanzador.txt"));
+                if (lanzador == "")
+                {
+                    string actual = Leer(Path.Combine(carpetaLocal, "actual.txt"));
+                    if (actual != "")
+                        lanzador = Leer(Path.Combine(carpetaLocal, "Versiones", actual, "lanzador.txt"));
+                }
+                if (lanzador == "" || !File.Exists(lanzador)) return false;
+
+                Environment.SetEnvironmentVariable("PROGRAMA1_REDIRIGIDO", "1");
+                Process.Start(new ProcessStartInfo(lanzador)
+                {
+                    UseShellExecute = false, // así el lanzador (y el Programa1 que abra) heredan la variable
+                    WorkingDirectory = Path.GetDirectoryName(lanzador)
+                });
+                return true;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
+        static string Leer(string archivo)
+        {
+            try
+            {
+                return File.Exists(archivo) ? File.ReadAllText(archivo).Trim() : "";
+            }
+            catch
+            {
+                return "";
+            }
+        }
+
         public static void Iniciar(Form formulario, MenuStrip menu)
         {
             try
