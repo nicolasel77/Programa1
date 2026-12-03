@@ -294,7 +294,7 @@
             this.Controls.Add(this.statusStrip1);
             this.KeyPreview = true;
             this.Name = "frmStock_Diario_Productos";
-            this.Text = "Stock_Diario_Productos";
+            this.Text = "Stock Diario";
             this.KeyUp += new System.Windows.Forms.KeyEventHandler(this.FrmStock_Diario_Productos_KeyUp);
             this.statusStrip1.ResumeLayout(false);
             this.statusStrip1.PerformLayout();
