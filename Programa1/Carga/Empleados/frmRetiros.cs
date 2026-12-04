@@ -4,14 +4,26 @@
     using Programa1.DB;
     using Programa1.DB.Sucursales;
     using System;
+    using System.Data;
+    using System.Drawing;
     using System.Windows.Forms;
 
     public partial class frmRetiros : Form
     {
         private Retiros retiros = new Retiros();
+
+        // Resumen por empleado de la sucursal y semana (como en la web): abajo de la grilla de retiros
+        private readonly ResumenRetiros resumen = new ResumenRetiros();
+        private SplitContainer splitResumen;
+        private DataGridView grdResumen;
+        private Label lblResumen;
+        private int resumenSuc = -1;
+        private DateTime resumenSemana;
+
         public frmRetiros()
         {
             InitializeComponent();
+            Armar_Resumen();
             int[] n = { 13, 32, 42, 43, 45, 46, 47, 112, 123 };
             grdRetiros.TeclasManejadas = n;
 
@@ -34,6 +46,7 @@
         private void cSuc_Cambio_Seleccion(object sender, EventArgs e)
         {
             Cargar_Datos();
+            Resumen_Desde_Filtros();
         }
         private void lstTipos_SelectedIndexChanged(object sender, EventArgs e)
         {
@@ -120,6 +133,7 @@
                         {
                             // Escribir el valor en la grilla
                             grdRetiros.set_Texto(f, c, a);
+                            Resumen_Desde_Fila(f);
 
                             // Activar la celda de la columna Emp
                             grdRetiros.ActivarCelda(f, c_Emp);
@@ -298,6 +312,7 @@
                             grdRetiros.ActivarCelda(f + 1, c_Emp);
                         }
                         total();
+                        Resumen_Desde_Fila(f, true);
                     }
                     else
                     {
@@ -309,6 +324,7 @@
                         retiros.Tipo.ID = tipoId;
                         retiros.Importe = importe;
                         retiros.Actualizar();
+                        Resumen_Desde_Fila(f, true);
                     }
                 }
                 catch (Exception)
@@ -365,6 +381,7 @@
                         {
                             retiros.Id = id;
                             retiros.Borrar();
+                            Resumen_Desde_Fila(grdRetiros.Row, true);
                             grdRetiros.BorrarFila(grdRetiros.Row);
                             grdRetiros.ActivarCelda();
                             total();
@@ -508,11 +525,142 @@
         private void cFecha_Cambio_Seleccion(object sender, EventArgs e)
         {
             Cargar_Datos();
+            Resumen_Desde_Filtros();
         }
 
         private void frmRetiros_Load(object sender, EventArgs e)
         {
+            // La grilla de retiros arriba y el resumen abajo
+            if (splitResumen.Height > 200)
+            {
+                splitResumen.SplitterDistance = splitResumen.Height * 55 / 100;
+            }
+        }
 
+        // ---------- Resumen por empleado ----------
+
+        private void Armar_Resumen()
+        {
+            splitResumen = new SplitContainer
+            {
+                Orientation = Orientation.Horizontal,
+                Dock = DockStyle.Fill,
+                SplitterWidth = 8
+            };
+
+            // La grilla de retiros pasa al panel de arriba
+            splitContainer1.Panel1.Controls.Remove(grdRetiros);
+            grdRetiros.Dock = DockStyle.Fill;
+            splitResumen.Panel1.Controls.Add(grdRetiros);
+
+            grdResumen = new DataGridView
+            {
+                Dock = DockStyle.Fill,
+                ReadOnly = true,
+                AllowUserToAddRows = false,
+                AllowUserToDeleteRows = false,
+                AllowUserToResizeRows = false,
+                RowHeadersVisible = false,
+                SelectionMode = DataGridViewSelectionMode.FullRowSelect,
+                AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
+                BackgroundColor = SystemColors.Window,
+                Font = new Font("Segoe UI", 10F)
+            };
+            grdResumen.CellFormatting += grdResumen_CellFormatting;
+
+            lblResumen = new Label
+            {
+                Dock = DockStyle.Top,
+                Height = 28,
+                TextAlign = ContentAlignment.MiddleLeft,
+                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Text = "Resumen: elegí una sucursal o cargá un retiro"
+            };
+
+            // Primero el que llena y después el de arriba, para que el título quede encima
+            splitResumen.Panel2.Controls.Add(grdResumen);
+            splitResumen.Panel2.Controls.Add(lblResumen);
+
+            splitContainer1.Panel1.Controls.Add(splitResumen);
+            splitResumen.BringToFront(); // la barra de totales queda abajo
+
+            grdRetiros.CambioFila += new Grilla2.SpeedGrilla.CambioFilaEventHandler(grdRetiros_CambioFila);
+        }
+
+        private void grdRetiros_CambioFila(short Fila)
+        {
+            Resumen_Desde_Fila(Fila);
+        }
+
+        // Si hay una sola sucursal elegida, el resumen de esa sucursal y la semana elegida
+        private void Resumen_Desde_Filtros()
+        {
+            if (cSuc.Cantidad_Seleccionada() == 1 && cSuc.Valor_Actual > 0)
+            {
+                Mostrar_Resumen(cSuc.Valor_Actual, cFecha.fecha_Actual);
+            }
+        }
+
+        // El resumen de la sucursal y semana de la fila de retiros (la que se está cargando o mirando)
+        private void Resumen_Desde_Fila(int f, bool forzar = false)
+        {
+            if (f < 1 || f >= grdRetiros.Rows) return;
+            int.TryParse(Convert.ToString(grdRetiros.get_Texto(f, grdRetiros.get_ColIndex("Suc"))), out int suc);
+            if (suc <= 0) return;
+            if (!DateTime.TryParse(Convert.ToString(grdRetiros.get_Texto(f, grdRetiros.get_ColIndex("Fecha"))), out DateTime fecha))
+            {
+                fecha = cFecha.fecha_Actual;
+            }
+            Mostrar_Resumen(suc, fecha, forzar);
+        }
+
+        private void Mostrar_Resumen(int suc, DateTime fecha, bool forzar = false)
+        {
+            DateTime lunes = ResumenRetiros.Lunes(fecha);
+            if (!forzar && suc == resumenSuc && lunes == resumenSemana) return;
+
+            Cursor = Cursors.WaitCursor;
+            try
+            {
+                DataTable dt = resumen.Datos(suc, lunes);
+                resumenSuc = suc;
+                resumenSemana = lunes;
+
+                grdResumen.DataSource = dt;
+                grdResumen.Columns["Id"].Visible = false;
+                grdResumen.Columns["Nombre"].FillWeight = 220;
+                grdResumen.Columns["Sueldo"].HeaderText = "Sueldo sem.";
+                grdResumen.Columns["Retiro"].HeaderText = "Ret. sueldo";
+                grdResumen.Columns["Saldo_Ant"].HeaderText = "Saldo ant.";
+                foreach (DataGridViewColumn col in grdResumen.Columns)
+                {
+                    if (col.ValueType == typeof(double))
+                    {
+                        col.DefaultCellStyle.Format = "N0";
+                        col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
+                    }
+                }
+                grdResumen.Columns["Saldo"].DefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+
+                double saldo = 0;
+                foreach (DataRow r in dt.Rows) saldo += (double)r["Saldo"];
+                lblResumen.Text = $"Resumen sucursal {suc} - Semana del {lunes:dd/MM/yy} - Saldo total: {saldo:N0}   (extras no entran en el saldo)";
+            }
+            catch (Exception ex)
+            {
+                grdResumen.DataSource = null;
+                lblResumen.Text = $"No se pudo cargar el resumen de la sucursal {suc}: {ex.Message}";
+            }
+            Cursor = Cursors.Default;
+        }
+
+        // Colores como el programa Retiros: saldo negativo salmón, positivo verde, cero celeste
+        private void grdResumen_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+        {
+            if (e.RowIndex < 0 || !grdResumen.Columns.Contains("Saldo")) return;
+            object v = grdResumen.Rows[e.RowIndex].Cells["Saldo"].Value;
+            double saldo = v == null || v == DBNull.Value ? 0 : Convert.ToDouble(v);
+            e.CellStyle.BackColor = saldo < 0 ? Color.LightSalmon : saldo > 0 ? Color.LightGreen : Color.LightSkyBlue;
         }
     }
 }
