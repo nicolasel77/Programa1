@@ -27,7 +27,7 @@
         }
 
         /// <summary>
-        /// Columnas: Id, Nombre, Sueldo (semanal), Retiro (de sueldo), Descuentos, Saldo_Ant, Saldo, Extras, Franco.
+        /// Columnas: Id, Nombre, Saldo_Ant, Sueldo (semanal), Retiro (de sueldo), Descuentos, Extras, Saldo, Franco.
         /// </summary>
         public DataTable Datos(int suc, DateTime semana)
         {
@@ -36,12 +36,13 @@
             var dt = new DataTable("Resumen");
             dt.Columns.Add("Id", typeof(int));
             dt.Columns.Add("Nombre", typeof(string));
+            // Orden pedido: saldo anterior, sueldo semanal, retiro sueldo, descuentos, extras, saldo, valor franco
+            dt.Columns.Add("Saldo_Ant", typeof(double));
             dt.Columns.Add("Sueldo", typeof(double));
             dt.Columns.Add("Retiro", typeof(double));
             dt.Columns.Add("Descuentos", typeof(double));
-            dt.Columns.Add("Saldo_Ant", typeof(double));
-            dt.Columns.Add("Saldo", typeof(double));
             dt.Columns.Add("Extras", typeof(double));
+            dt.Columns.Add("Saldo", typeof(double));
             dt.Columns.Add("Franco", typeof(double));
 
             var sp = new DataTable();
