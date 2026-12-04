@@ -563,9 +563,9 @@
                 RowHeadersVisible = false,
                 SelectionMode = DataGridViewSelectionMode.FullRowSelect,
                 AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill,
-                BackgroundColor = SystemColors.Window,
                 Font = new Font("Segoe UI", 10F)
             };
+            Estilo_Resumen();
             grdResumen.CellFormatting += grdResumen_CellFormatting;
 
             lblResumen = new Label
@@ -573,7 +573,10 @@
                 Dock = DockStyle.Top,
                 Height = 28,
                 TextAlign = ContentAlignment.MiddleLeft,
-                Font = new Font("Segoe UI", 11F, FontStyle.Bold),
+                Font = new Font("Segoe UI Semibold", 10.5F),
+                ForeColor = ColTexto,
+                BackColor = ColFondo,
+                Padding = new Padding(6, 0, 0, 0),
                 Text = "Resumen: elegí una sucursal o cargá un retiro"
             };
 
@@ -632,6 +635,8 @@
                 grdResumen.Columns["Sueldo"].HeaderText = "Sueldo sem.";
                 grdResumen.Columns["Retiro"].HeaderText = "Ret. sueldo";
                 grdResumen.Columns["Saldo_Ant"].HeaderText = "Saldo ant.";
+                grdResumen.Columns["Descuentos"].HeaderText = "Desc.";
+                grdResumen.Columns["Franco"].HeaderText = "Valor franco";
                 foreach (DataGridViewColumn col in grdResumen.Columns)
                 {
                     if (col.ValueType == typeof(double))
@@ -640,7 +645,9 @@
                         col.DefaultCellStyle.Alignment = DataGridViewContentAlignment.MiddleRight;
                     }
                 }
-                grdResumen.Columns["Saldo"].DefaultCellStyle.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
+                grdResumen.Columns["Nombre"].HeaderText = "Empleado";
+                grdResumen.Columns["Nombre"].DefaultCellStyle.Font = new Font("Segoe UI Semibold", 10F);
+                grdResumen.Columns["Saldo"].DefaultCellStyle.Font = new Font("Segoe UI Semibold", 10F);
 
                 double saldo = 0;
                 foreach (DataRow r in dt.Rows) saldo += (double)r["Saldo"];
@@ -654,13 +661,59 @@
             Cursor = Cursors.Default;
         }
 
-        // Colores como el programa Retiros: saldo negativo salmón, positivo verde, cero celeste
+        // Paleta suave (pastel) para el resumen
+        private static readonly Color ColFondo = Color.FromArgb(250, 248, 245);
+        private static readonly Color ColTexto = Color.FromArgb(60, 60, 64);
+        private static readonly Color ColTextoSuave = Color.FromArgb(125, 122, 118);
+        private static readonly Color ColLinea = Color.FromArgb(236, 232, 226);
+        private static readonly Color ColSeleccion = Color.FromArgb(238, 234, 228);
+        // Saldo: negativo rosado, positivo verde agua, cero celeste (mismo criterio que el programa Retiros, en pastel)
+        private static readonly Color FondoNegativo = Color.FromArgb(253, 236, 236);
+        private static readonly Color FondoPositivo = Color.FromArgb(234, 246, 238);
+        private static readonly Color FondoCero = Color.FromArgb(234, 242, 251);
+        private static readonly Color TextoNegativo = Color.FromArgb(184, 72, 72);
+        private static readonly Color TextoPositivo = Color.FromArgb(60, 130, 90);
+        private static readonly Color TextoCero = Color.FromArgb(70, 110, 160);
+
+        private void Estilo_Resumen()
+        {
+            var g = grdResumen;
+            g.BackgroundColor = Color.White;
+            g.BorderStyle = BorderStyle.None;
+            g.GridColor = ColLinea;
+            g.CellBorderStyle = DataGridViewCellBorderStyle.SingleHorizontal;
+            g.EnableHeadersVisualStyles = false;
+            g.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+            g.ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            g.ColumnHeadersHeight = 32;
+            g.ColumnHeadersDefaultCellStyle.BackColor = ColFondo;
+            g.ColumnHeadersDefaultCellStyle.ForeColor = ColTextoSuave;
+            g.ColumnHeadersDefaultCellStyle.SelectionBackColor = ColFondo;
+            g.ColumnHeadersDefaultCellStyle.Font = new Font("Segoe UI", 9F);
+            g.ColumnHeadersDefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+            g.RowTemplate.Height = 28;
+            g.DefaultCellStyle.ForeColor = ColTexto;
+            g.DefaultCellStyle.BackColor = Color.White;
+            g.DefaultCellStyle.SelectionBackColor = ColSeleccion;
+            g.DefaultCellStyle.SelectionForeColor = ColTexto;
+            g.DefaultCellStyle.Padding = new Padding(4, 0, 4, 0);
+        }
+
+        // Fila con un tinte pastel según el saldo y el saldo en un tono más marcado
         private void grdResumen_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
         {
             if (e.RowIndex < 0 || !grdResumen.Columns.Contains("Saldo")) return;
             object v = grdResumen.Rows[e.RowIndex].Cells["Saldo"].Value;
             double saldo = v == null || v == DBNull.Value ? 0 : Convert.ToDouble(v);
-            e.CellStyle.BackColor = saldo < 0 ? Color.LightSalmon : saldo > 0 ? Color.LightGreen : Color.LightSkyBlue;
+            Color fondo = saldo < 0 ? FondoNegativo : saldo > 0 ? FondoPositivo : FondoCero;
+            e.CellStyle.BackColor = fondo;
+            e.CellStyle.SelectionBackColor = Color.FromArgb(fondo.R - 12, fondo.G - 12, fondo.B - 12);
+            if (grdResumen.Columns[e.ColumnIndex].Name == "Saldo")
+            {
+                Color texto = saldo < 0 ? TextoNegativo : saldo > 0 ? TextoPositivo : TextoCero;
+                e.CellStyle.ForeColor = texto;
+                e.CellStyle.SelectionForeColor = texto;
+            }
         }
     }
 }
