@@ -62,24 +62,7 @@
                     using (var da = new SqlDataAdapter(cmd)) { da.Fill(sp); }
                 }
 
-                string sueldo = string.Join(", ", TiposSueldo);
-                string ajuste = string.Join(", ", TiposAjuste);
-                string noEntran = string.Join(", ", TiposNoEntran);
-                string cadena =
-                    "SELECT Empleado, MAX(Nombre) Nombre, " +
-                    $"SUM(CASE WHEN Tipo IN({sueldo}) THEN Importe ELSE 0 END) Retiro, " +
-                    $"SUM(CASE WHEN Tipo IN({ajuste}) THEN Importe ELSE 0 END) Ajustes, " +
-                    $"SUM(CASE WHEN Tipo IN({sueldo}) OR Tipo IN({ajuste}) THEN 0 ELSE Importe END) Extras " +
-                    "FROM dbEmpleados.dbo.vw_Retiros " +
-                    "WHERE Suc=@suc AND Semana BETWEEN @semana AND DATEADD(HOUR, @hora, DATEADD(DAY, 6, @semana)) " +
-                    $"AND Tipo NOT IN({noEntran}) GROUP BY Empleado";
-                using (var cmd = new SqlCommand(cadena, cnn))
-                {
-                    cmd.Parameters.Add("@suc", SqlDbType.Int).Value = suc;
-                    cmd.Parameters.Add("@semana", SqlDbType.DateTime).Value = lunes;
-                    cmd.Parameters.Add("@hora", SqlDbType.Int).Value = HoraCierreSemana;
-                    using (var da = new SqlDataAdapter(cmd)) { da.Fill(retiros); }
-                }
+                retiros = RetirosSemana(cnn, lunes, suc, 0);
             }
 
             var filas = new Dictionary<int, DataRow>();
@@ -107,25 +90,22 @@
                 filas[id] = f;
             }
 
-            // Empleados que retiraron en la sucursal aunque el procedimiento no los traiga
+            // Empleados de otra sucursal (por ejemplo la 100, los que rotan) que retiraron en esta:
+            // sp_Retiros no los trae porque filtra por la sucursal del empleado. Se muestra su cuenta
+            // completa de la semana: sueldo, saldo anterior y descuentos de su sucursal, y los retiros
+            // de TODAS las sucursales, para que el saldo sea el real.
             foreach (DataRow r in retiros.Rows)
             {
                 int id = Convert.ToInt32(r["Empleado"]);
-                if (!filas.TryGetValue(id, out DataRow f))
+                if (filas.TryGetValue(id, out DataRow f))
                 {
-                    f = dt.NewRow();
-                    f["Id"] = id;
-                    f["Nombre"] = r["Nombre"].ToString();
-                    f["Sueldo"] = Math.Round(Sueldos.Sueldo_Mes(id, lunes.AddDays(6)) * DiasSemana / DiasMes);
-                    f["Descuentos"] = 0d;
-                    f["Saldo_Ant"] = 0d;
-                    f["Franco"] = 0d;
-                    dt.Rows.Add(f);
-                    filas[id] = f;
+                    f["Retiro"] = Valor(r, "Retiro");
+                    f["Ajustes"] = Valor(r, "Ajustes");
+                    f["Extras"] = Valor(r, "Extras");
+                    continue;
                 }
-                f["Retiro"] = Valor(r, "Retiro");
-                f["Ajustes"] = Valor(r, "Ajustes");
-                f["Extras"] = Valor(r, "Extras");
+                f = Fila_Otra_Sucursal(dt, id, r["Nombre"].ToString(), lunes);
+                filas[id] = f;
             }
 
             foreach (DataRow f in dt.Rows)
@@ -135,6 +115,86 @@
 
             dt.DefaultView.Sort = "Nombre";
             return dt.DefaultView.ToTable();
+        }
+
+        // Fila de un empleado de otra sucursal: su cuenta completa de la semana
+        private DataRow Fila_Otra_Sucursal(DataTable dt, int id, string nombre, DateTime lunes)
+        {
+            var sp = new DataTable();
+            DataTable ret;
+            int sucEmp = 0;
+            using (var cnn = new SqlConnection(Programa1.Properties.Settings.Default.dbDatosConnectionString))
+            {
+                cnn.Open();
+                using (var cmd = new SqlCommand("SELECT Suc FROM dbEmpleados.dbo.Empleados WHERE Id=@id", cnn))
+                {
+                    cmd.Parameters.Add("@id", SqlDbType.Int).Value = id;
+                    object o = cmd.ExecuteScalar();
+                    if (o != null && o != DBNull.Value) sucEmp = Convert.ToInt32(o);
+                }
+                using (var cmd = new SqlCommand("EXEC dbEmpleados.dbo.sp_Retiros @suc, @semana, @empleado", cnn))
+                {
+                    cmd.Parameters.Add("@suc", SqlDbType.Int).Value = sucEmp;
+                    cmd.Parameters.Add("@semana", SqlDbType.DateTime).Value = lunes;
+                    cmd.Parameters.Add("@empleado", SqlDbType.Int).Value = id;
+                    using (var da = new SqlDataAdapter(cmd)) { da.Fill(sp); }
+                }
+                ret = RetirosSemana(cnn, lunes, 0, id);
+            }
+
+            DataRow s = null;
+            foreach (DataRow r in sp.Rows)
+            {
+                if (Convert.ToInt32(Valor(r, "Id")) == id) { s = r; break; }
+            }
+            double mensual = s == null ? 0 : Valor(s, "Sueldo");
+            if (mensual == 0) mensual = Sueldos.Sueldo_Mes(id, lunes.AddDays(6));
+
+            DataRow f = dt.NewRow();
+            f["Id"] = id;
+            f["Nombre"] = sucEmp > 0 ? $"{nombre} (suc. {sucEmp})" : nombre;
+            f["Sueldo"] = Math.Round(mensual * DiasSemana / DiasMes);
+            f["Descuentos"] = s == null ? 0 : Valor(s, "Descuentos");
+            f["Saldo_Ant"] = s == null ? 0 : Valor(s, "Saldo_Ant");
+            f["Franco"] = Math.Round(mensual / DiasMes);
+            f["Retiro"] = 0d;
+            f["Ajustes"] = 0d;
+            f["Extras"] = 0d;
+            if (ret.Rows.Count > 0)
+            {
+                f["Retiro"] = Valor(ret.Rows[0], "Retiro");
+                f["Ajustes"] = Valor(ret.Rows[0], "Ajustes");
+                f["Extras"] = Valor(ret.Rows[0], "Extras");
+            }
+            dt.Rows.Add(f);
+            return f;
+        }
+
+        // Retiros de la semana por empleado: de una sucursal (suc > 0) y/o de un empleado (empleado > 0)
+        private static DataTable RetirosSemana(SqlConnection cnn, DateTime lunes, int suc, int empleado)
+        {
+            string sueldo = string.Join(", ", TiposSueldo);
+            string ajuste = string.Join(", ", TiposAjuste);
+            string noEntran = string.Join(", ", TiposNoEntran);
+            string cadena =
+                "SELECT Empleado, MAX(Nombre) Nombre, " +
+                $"SUM(CASE WHEN Tipo IN({sueldo}) THEN Importe ELSE 0 END) Retiro, " +
+                $"SUM(CASE WHEN Tipo IN({ajuste}) THEN Importe ELSE 0 END) Ajustes, " +
+                $"SUM(CASE WHEN Tipo IN({sueldo}) OR Tipo IN({ajuste}) THEN 0 ELSE Importe END) Extras " +
+                "FROM dbEmpleados.dbo.vw_Retiros " +
+                "WHERE (@suc = 0 OR Suc=@suc) AND (@empleado = 0 OR Empleado=@empleado) " +
+                "AND Semana BETWEEN @semana AND DATEADD(HOUR, @hora, DATEADD(DAY, 6, @semana)) " +
+                $"AND Tipo NOT IN({noEntran}) GROUP BY Empleado";
+            var dt = new DataTable();
+            using (var cmd = new SqlCommand(cadena, cnn))
+            {
+                cmd.Parameters.Add("@suc", SqlDbType.Int).Value = suc;
+                cmd.Parameters.Add("@empleado", SqlDbType.Int).Value = empleado;
+                cmd.Parameters.Add("@semana", SqlDbType.DateTime).Value = lunes;
+                cmd.Parameters.Add("@hora", SqlDbType.Int).Value = HoraCierreSemana;
+                using (var da = new SqlDataAdapter(cmd)) { da.Fill(dt); }
+            }
+            return dt;
         }
 
         // Número de la columna, o 0 si no existe o viene vacía
