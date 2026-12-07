@@ -507,11 +507,9 @@
                     Empleado = new Empleados { ID = empId },
                     Fecha = Convert.ToDateTime(grdRetiros.get_Texto(grdRetiros.Row, grdRetiros.get_ColIndex("Fecha")))                    
                 };
-                sueldos.Tipo.ID = Convert.ToInt32(grdRetiros.get_Texto(grdRetiros.Row, grdRetiros.get_ColIndex("Tipo")));
-                if (sueldos.Tipo.ID == 0)
-                {
-                    sueldos.Tipo.ID = 1; // Por defecto, si no se selecciona un tipo, se usa el tipo 1
-                }
+                // Siempre el Sueldo Mes: el tipo de la fila es el tipo de RETIRO (sueldo, franco, ajuste...),
+                // no el tipo de sueldo; con un ajuste (10) buscaba el sueldo "A Prueba" y no traía nada.
+                sueldos.Tipo.ID = Sueldos.TipoSueldoMes;
                 sueldos.Buscar();
 
                 lblSueldo.Text = ""; // Limpiar el label antes de mostrar el nuevo sueldo
@@ -636,6 +634,7 @@
                 grdResumen.Columns["Retiro"].HeaderText = "Ret. sueldo";
                 grdResumen.Columns["Saldo_Ant"].HeaderText = "Saldo ant.";
                 grdResumen.Columns["Descuentos"].HeaderText = "Desc.";
+                grdResumen.Columns["Ajustes"].HeaderText = "Ajustes";
                 grdResumen.Columns["Franco"].HeaderText = "Valor franco";
                 foreach (DataGridViewColumn col in grdResumen.Columns)
                 {
@@ -651,7 +650,7 @@
 
                 double saldo = 0;
                 foreach (DataRow r in dt.Rows) saldo += (double)r["Saldo"];
-                lblResumen.Text = $"Resumen sucursal {suc} - Semana del {lunes:dd/MM/yy} - Saldo total: {saldo:N0}   (extras no entran en el saldo)";
+                lblResumen.Text = $"Resumen sucursal {suc} - Semana del {lunes:dd/MM/yy} - Saldo total: {saldo:N0}   (los ajustes entran en el saldo; los extras no)";
             }
             catch (Exception ex)
             {
