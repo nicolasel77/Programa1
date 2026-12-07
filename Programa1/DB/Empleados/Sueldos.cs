@@ -19,35 +19,48 @@
         public TipoSueldo Tipo { get; set; } = new TipoSueldo();
         public float Sueldo { get; set; }
 
+        // Tipo de sueldo "Sueldo Mes" (dbEmpleados.dbo.TipoSueldos). Los demás (2 Adelanto, 3 Plus Feriado,
+        // 10 A Prueba, 11 Baja) no son el sueldo del empleado.
+        public const int TipoSueldoMes = 1;
+
+        /// <summary>
+        /// Sueldo del empleado a la fecha. Si se pasa un tipo distinto de 0 se busca ese tipo; si no, el Sueldo Mes.
+        /// </summary>
         public float Buscar()
         {
-            SqlConnection conexionSql = new SqlConnection(Programa1.Properties.Settings.Default.dbDatosConnectionString);
-            object d;
+            int tipo = Tipo.ID > 0 ? Tipo.ID : TipoSueldoMes;
+            Sueldo = Convert.ToSingle(Sueldo_Mes(Empleado.ID, Fecha, tipo));
+            return Sueldo;
+        }
+
+        /// <summary>
+        /// Último sueldo del empleado con fecha hasta la indicada. Si no tiene ninguno hasta esa fecha
+        /// (alta nueva a la que se le cargó el sueldo unos días después), toma el primero que tenga.
+        /// </summary>
+        public static double Sueldo_Mes(int empleado, DateTime hasta, int tipo = TipoSueldoMes)
+        {
+            const string cadena =
+                "SELECT TOP 1 ISNULL(Sueldo, 0) FROM dbEmpleados.dbo.Sueldos " +
+                "WHERE Empleado=@empleado AND Tipo=@tipo " +
+                "ORDER BY CASE WHEN Fecha<=@hasta THEN 0 ELSE 1 END, " +
+                "CASE WHEN Fecha<=@hasta THEN Fecha END DESC, Fecha";
             try
             {
-                SqlCommand comandoSql = new SqlCommand($"SELECT TOP 1 ISNULL(Sueldo, 0) FROM dbEmpleados.dbo.Sueldos  WHERE Fecha<='{Fecha.ToString("MM/dd/yyy")}'" +
-                    $" AND Empleado={Empleado.ID} AND Tipo={Tipo.ID} ORDER BY Fecha DESC", conexionSql);
-
-                conexionSql.Open();
-
-                comandoSql.CommandType = CommandType.Text;
-                d = comandoSql.ExecuteScalar();
-                if (d == null || d == DBNull.Value)
+                using (var cnn = new SqlConnection(Programa1.Properties.Settings.Default.dbDatosConnectionString))
+                using (var cmd = new SqlCommand(cadena, cnn))
                 {
-                    d = 0;
+                    cmd.Parameters.Add("@empleado", SqlDbType.Int).Value = empleado;
+                    cmd.Parameters.Add("@tipo", SqlDbType.Int).Value = tipo;
+                    cmd.Parameters.Add("@hasta", SqlDbType.DateTime).Value = hasta.Date;
+                    cnn.Open();
+                    object d = cmd.ExecuteScalar();
+                    return d == null || d == DBNull.Value ? 0 : Convert.ToDouble(d);
                 }
-                else
-                {
-                    d = Convert.ToSingle(d);
-                }
-                    conexionSql.Close();
             }
             catch (Exception)
             {
-                d = null;
+                return 0;
             }
-            Sueldo = Convert.ToSingle(d);
-            return Sueldo;
         }
 
 
