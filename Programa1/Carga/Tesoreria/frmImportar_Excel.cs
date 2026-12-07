@@ -5,6 +5,7 @@
     using Programa1.DB;
     using Programa1.DB.Tesoreria;
     using System;
+    using System.Collections.Generic;
     using System.Data;
     using System.IO;
     using System.Linq;
@@ -27,7 +28,7 @@
         private void cmdSeleccionar_Click(object sender, EventArgs e)
         {
             OpenFileDialog seleccionar_archivo = new OpenFileDialog();
-            seleccionar_archivo.Filter = "Todos los archivos (*.*)|*.*|All files (*.*)|*.*";
+            seleccionar_archivo.Filter = "Extractos (*.csv;*.txt;*.xlsx;*.xls)|*.csv;*.txt;*.xlsx;*.xls|Todos los archivos (*.*)|*.*";
             seleccionar_archivo.Title = "Seleccionar el archivo";
 
             if (seleccionar_archivo.ShowDialog() == System.Windows.Forms.DialogResult.OK)
@@ -61,20 +62,16 @@
                 this.Enabled = false;
                 try
                 {
-                    if (File.Exists(cmdSeleccionar.Text) == true)
+                    if (File.Exists(cmdSeleccionar.Text) == false)
+                    {
+                        lblContador.Text = "No se encontró el archivo.";
+                    }
+                    else
                     {
                         switch (cmbTipo.SelectedIndex)
                         {
                             case 0:
-                                if (cmdSeleccionar.Text.EndsWith(".csv") == true)
-                                {
-
-                                    Cargar_CSVMolleda(cmdSeleccionar.Text);
-                                }
-                                else
-                                {
-                                    Molleda_Galicia();
-                                }
+                                Importar_Galicia(cmdSeleccionar.Text);
                                 break;
                             case 1:
                                 Molleda_Provincia();
@@ -85,12 +82,15 @@
                             case 3:
                                 Cargar_txtMeat(cmdSeleccionar.Text);
                                 break;
+                            default:
+                                lblContador.Text = "Elegí el banco antes de cargar.";
+                                break;
                         }
                     }
                 }
                 catch (Exception er)
                 {
-                    lblContador.Text = "Hubo un error en la lectura de datos.";
+                    lblContador.Text = $"Hubo un error en la lectura de datos: {er.Message}";
                 }
                 this.Enabled = true;
                 this.Cursor = Cursors.Default;
@@ -461,304 +461,140 @@
         #endregion
 
         #region  " Molleda Galicia "
-        private void Cargar_CSVMolleda(string seleccionar_archivo)
+
+        /// <summary>
+        /// Importa el extracto del Galicia (CSV, TXT, XLSX o XLS). Las columnas se buscan por título,
+        /// así que no importa el orden, las mayúsculas, los acentos, los espacios alrededor de los importes,
+        /// si el archivo se guardó desde Excel (ANSI) o se bajó del banco (UTF-8), ni si está abierto en Excel.
+        /// </summary>
+        private void Importar_Galicia(string ruta)
         {
-            //Leer un archivo CSV
-            string[] lines = File.ReadAllLines(seleccionar_archivo);
-
-            grd.Rows = lines.Count();
-            grd.FixRows = 1;
-
-            grd.Cols = 16;
-
-            grd.Columnas[0].DataType = typeof(DateTime);
-            grd.Columnas[3].DataType = typeof(double);
-            grd.Columnas[4].DataType = typeof(double);
-            grd.Columnas[5].DataType = typeof(double);
-
-            grd.Columnas[0].Style.Format = "dd/MM/yy";
-            grd.Columnas[3].Style.Format = "N2";
-            grd.Columnas[4].Style.Format = "N2";
-            grd.Columnas[5].Style.Format = "N2";
-
-
-            int f = 0;
-            foreach (string linea in lines)
-            {
-                lblContador.Text = $"Cargando {f + 1} de {lines.Count()} filas.";
-                Application.DoEvents();
-
-                int c = 0;
-                int n = linea.IndexOf(";");
-                string nlinea = linea;
-
-                do
-                {
-                    string nTexto = nlinea.Substring(0, n);
-                    grd.set_Texto(f, c, nTexto);
-
-                    nlinea = nlinea.Remove(0, n + 1);
-                    n = nlinea.IndexOf(";");
-
-                    c++;
-                } while (n != -1);
-
-                if (f > 0)
-                {
-                    if (Convert.ToDateTime(grd.get_Texto(f, 0)).Year < 2020)
-                    {
-                        grd.set_Texto(f, 0, null);
-                    }
-                }
-
-                f++;
-            }
-            grd.AutosizeAll();
-
-            lblContador.Text = $"{lines.Count()} filas leídas.";
+            lblContador.Text = "Leyendo el archivo...";
             Application.DoEvents();
 
-            Generar_Creditos();
-            Generar_Debitos();
+            Archivo_Tarjetas archivo = Path.GetExtension(ruta).ToLowerInvariant() == ".xls"
+                ? Abrir_Xls(ruta)
+                : Archivo_Tarjetas.Abrir(ruta);
 
-        }
-        private void Molleda_Galicia()
-        {
-            //Abrir el archivo excel            
-            Microsoft.Office.Interop.Excel.Application xlApp = new Microsoft.Office.Interop.Excel.Application();
-            Microsoft.Office.Interop.Excel.Workbook xlWorkbook = xlApp.Workbooks.Open(cmdSeleccionar.Text, false, true);
-            Microsoft.Office.Interop.Excel._Worksheet xlWorksheet = xlWorkbook.Sheets[1];
-            Microsoft.Office.Interop.Excel.Range xlRange = xlWorksheet.UsedRange;
+            List<Movimiento_Banco> movimientos = Extracto_Banco.Leer(archivo);
 
-            xlApp.DisplayAlerts = false;
+            grd.MostrarDatos(Extracto_Banco.Tabla_Movimientos(movimientos), true, false);
+            grd.Columnas[grd.get_ColIndex("Fecha")].Style.Format = "dd/MM/yy";
+            grd.Columnas[grd.get_ColIndex("Debitos")].Style.Format = "N2";
+            grd.Columnas[grd.get_ColIndex("Creditos")].Style.Format = "N2";
+            grd.Columnas[grd.get_ColIndex("Saldo")].Style.Format = "N2";
+            grd.AutosizeAll();
 
-            //Cargar los datos
-            int rowCount = xlRange.Rows.Count;
-            int colCount = xlRange.Columns.Count;
-
-            grd.Rows = 0;
-            grd.Rows = rowCount;
-            grd.Cols = colCount;
-
-            grd.FixRows = 1;
-            for (int j = 1; j <= colCount; j++)
+            if (movimientos.Count == 0)
             {
-                grd.set_Texto(0, j - 1, Convert.ToString(xlRange.Cells[1, j].Value2));
-                grd.Columnas[j - 1].Name = Convert.ToString(xlRange.Cells[1, j].Value2);
+                lblContador.Text = "El archivo no tiene movimientos.";
+                return;
             }
 
+            if (chCreditos.Checked == true) { Mostrar_Creditos_Galicia(movimientos); }
+            if (chDebitos.Checked == true) { Mostrar_Debitos_Galicia(movimientos); }
+
+            decimal creditos = movimientos.Sum(m => m.Credito);
+            decimal debitos = movimientos.Sum(m => m.Debito);
+            lblContador.Text = $"{movimientos.Count} movimientos leídos. Créditos: {creditos:N2}. Débitos: {debitos:N2}.";
+        }
+
+        /// <summary>Lee un .xls viejo con Excel (ClosedXML solo abre .xlsx) y lo deja en el mismo formato que un CSV.</summary>
+        private Archivo_Tarjetas Abrir_Xls(string ruta)
+        {
+            var a = new Archivo_Tarjetas();
+            Microsoft.Office.Interop.Excel.Application xlApp = new Microsoft.Office.Interop.Excel.Application();
+            xlApp.DisplayAlerts = false;
+            Microsoft.Office.Interop.Excel.Workbook xlWorkbook = null;
             try
             {
-                grd.Columnas[0].DataType = typeof(DateTime);
-                grd.Columnas[3].DataType = typeof(double);
-                grd.Columnas[4].DataType = typeof(double);
-                grd.Columnas[5].DataType = typeof(double);
+                xlWorkbook = xlApp.Workbooks.Open(ruta, false, true);
+                Microsoft.Office.Interop.Excel._Worksheet xlWorksheet = xlWorkbook.Sheets[1];
+                object[,] valores = xlWorksheet.UsedRange.Value2 as object[,];
+                if (valores == null) { return a; }
 
-                grd.Columnas[0].Style.Format = "dd/MM/yy";
-                grd.Columnas[3].Style.Format = "N2";
-                grd.Columnas[4].Style.Format = "N2";
-                grd.Columnas[5].Style.Format = "N2";
-
-                for (int i = 2; i <= rowCount; i++)
+                int filas = valores.GetLength(0);
+                a.Columnas = valores.GetLength(1);
+                for (int f = 1; f <= filas; f++)
                 {
-                    for (int j = 1; j <= colCount; j++)
-                    {
-                        if (j > 1)
-                        {
-                            grd.set_Texto(i - 1, j - 1, xlRange.Cells[i, j].Value2);
-                        }
-                        else
-                        {
-                            string nn = Convert.ToString(xlRange.Cells[i, j].Value2);
-                            if (nn != null)
-                            {
-                                DateTime f;
-
-                                if (nn.All(char.IsNumber) == true)
-                                {
-                                    f = DateTime.FromOADate(xlRange.Cells[i, j].Value2);
-                                }
-                                else
-                                {
-                                    f = DateTime.Parse(nn);
-                                }
-                                grd.set_Texto(i - 1, j - 1, f);
-                            }
-                        }
-
-                        lblContador.Text = $"Cargando {i - 1} de {rowCount} filas.";
-                        Application.DoEvents();
-                    }
+                    var fila = new object[a.Columnas];
+                    for (int c = 1; c <= a.Columnas; c++) { fila[c - 1] = valores[f, c]; }
+                    a.Filas.Add(fila);
                 }
-                grd.AutosizeAll();
-
-                lblContador.Text = $"{rowCount} filas leídas.";
-                Application.DoEvents();
-
-                Generar_Creditos();
-                Generar_Debitos();
-            }
-            catch (Exception er)
-            {
-                lblContador.Text = er.Message;
             }
             finally
             {
-                xlWorkbook.Close();
+                if (xlWorkbook != null) { xlWorkbook.Close(false); }
                 xlApp.Quit();
-
-                //Liberar
                 GC.Collect();
             }
+            return a;
         }
 
-        private void Generar_Creditos()
+        private void Mostrar_Creditos_Galicia(List<Movimiento_Banco> movimientos)
         {
-            if (chCreditos.Checked == true)
+            DataTable agrupado = Extracto_Banco.Creditos(movimientos, txtFormato.Text);
+
+            DataTable dt = agrupado.Clone();
+            dt.Columns.Add("IDC", typeof(int));
+            dt.Columns.Add("Caja", typeof(string));
+            dt.Columns.Add("Tipo", typeof(int));
+            dt.Columns.Add("Nombre", typeof(string));
+            dt.Columns.Add("SubTipo", typeof(int));
+            dt.Columns.Add("Desc_ST", typeof(string));
+
+            c_Base _Base = new c_Base();
+            foreach (DataRow r in agrupado.Rows)
             {
-                c_Base _Base = new c_Base();
+                string descripcion = Convert.ToString(r["Descripcion"]);
+                string nombre = "";
+                int subTipo = 0;
+                string descSubTipo = "";
 
-                _Base.Ejecutar_Comando("DELETE FROM Temp_n");
-
-                int nOperacion = 0;
-                DateTime fecha = DateTime.Today;
-                string descripcion = "";
-                double importe = 0;
-
-                lblContador.Text = $"{lblContador.Text} Generando Creditos...";
-                Application.DoEvents();
-
-                //Primero los Créditos
-                for (int i = 1; i < grd.Rows; i++)
+                // Acreditaciones de tarjeta: "... Est.: 12345" -> sucursal y tipo de tarjeta del establecimiento
+                int esst;
+                if (Establecimiento(descripcion, out esst))
                 {
-                    try
-                    {
-                        //si hay importe en credito
-                        importe = Convert.ToDouble(grd.get_Texto(i, 4));
+                    // esst es un número leído con int.TryParse, se puede poner en la consulta sin riesgo
+                    object suc = _Base.Dato_Generico($"SELECT TOP 1 ISNULL(Suc, 1000) FROM dbGastos.dbo.Suc_Cuentas WHERE N_Cuenta = {esst} ORDER BY Suc");
+                    subTipo = suc == null || suc is DBNull ? 0 : Convert.ToInt32(suc);
+                    string tipoTarjeta = Convert.ToString(_Base.Dato_Generico($"SELECT TOP 1 ISNULL(Nombre, 'Tarjeta') FROM dbGastos.dbo.Tipo_Cuentas WHERE ID = " +
+                        $"(SELECT TOP 1 ISNULL(Tipo, 0) FROM dbGastos.dbo.Suc_Cuentas WHERE N_Cuenta = {esst} ORDER BY Suc)"));
+                    string nomSuc = Convert.ToString(_Base.Dato_Generico($"SELECT ISNULL(Nombre, 'Empresa') FROM Sucursales WHERE ID = {subTipo}"));
 
-                        descripcion = String.Format(txtFormato.Text, grd.get_Texto(i, 1).ToString(), grd.get_Texto(i, 2).ToString(), grd.get_Texto(i, 3).ToString(), grd.get_Texto(i, 4).ToString(), grd.get_Texto(i, 5).ToString(), grd.get_Texto(i, 6).ToString(), grd.get_Texto(i, 7).ToString(), grd.get_Texto(i, 8).ToString(), grd.get_Texto(i, 9).ToString(), grd.get_Texto(i, 10).ToString());
-
-                        //descripcion = String.Format(txtFormato.Text, grd.get_Texto(i, 1).ToString());
-                        if (grd.get_Texto(i, 1) != null)
-                        {
-                            if (descripcion.ToLower().StartsWith("transferencia pei"))
-                            {
-                                descripcion = "Transferencia QR";
-                            }
-                        }
-
-                        if (importe != 0)
-                        {
-                            ++nOperacion;
-                            fecha = Convert.ToDateTime(grd.get_Texto(i, 0));
-                            _Base.Ejecutar_Comando($"INSERT INTO Temp_n(Fecha, ID, Descripcion, Credito) VALUES('{fecha:MM/dd/yyy}', {nOperacion}, '{descripcion}', {importe.ToString().Replace(",", ".")})");
-                        }
-
-                    }
-                    catch (Exception er)
-                    {
-                        lblContador.Text = er.Message;
-                    }
-
+                    nombre = "Acreditacion Prisma";
+                    descSubTipo = $"{nomSuc} {tipoTarjeta.Trim()} EST: {esst}";
                 }
 
-                grdSalida.MostrarDatos(_Base.Datos_Genericos("SELECT Fecha, Descripcion, SUM(Credito) Importe" +
-                    ", 4 IDC, 'CCte Molleda' Caja, 14 Tipo, '' Nombre, 0 SubTipo, '' Desc_ST " +
-                    "FROM Temp_n GROUP BY Fecha, Descripcion ORDER BY Fecha, Descripcion, IDC, Caja, Tipo, Nombre, SubTipo, Desc_ST"), true, 2);
-                grdSalida.Columnas[2].Format = "N2";
-
-                string buscar = "est.:";
-                for (int i = 1; i < grdSalida.Rows - 1; i++)
-                {
-                    string entrada = "";
-                    if (grdSalida.get_Texto(i, 1) != null) { entrada = grdSalida.get_Texto(i, 1).ToString(); }
-                    int indess = entrada.ToLower().IndexOf(buscar);
-
-                    if (indess > -1)
-                    {
-                        //Leemos el establecimiento
-                        int esst = Convert.ToInt32(entrada.Substring(indess + buscar.Length));
-
-                        //Buscamos que sucursal es
-                        int codSuc = Convert.ToInt32(_Base.Dato_Generico($"SELECT TOP 1 ISNULL(Suc, 1000) FROM dbGastos.dbo.Suc_Cuentas WHERE N_Cuenta = {esst} ORDER BY Suc"));
-
-                        //Ahora buscamos que tipo de tarjeta es (visa, master, etc)
-                        string tipo_Tarjeta = Convert.ToString(_Base.Dato_Generico($"SELECT TOP 1 ISNULL(Nombre, 'Tarjeta') FROM dbGastos.dbo.Tipo_Cuentas WHERE ID = " +
-                            $"(SELECT TOP 1 ISNULL(Tipo, 0) FROM dbGastos.dbo.Suc_Cuentas WHERE N_Cuenta = {esst} ORDER BY Suc)"));
-
-                        object nomSuc = _Base.Dato_Generico($"SELECT ISNULL(Nombre, 'Empresa') FROM Sucursales WHERE ID ={codSuc}");
-
-                        grdSalida.set_Texto(i, grdSalida.get_ColIndex("Desc_ST"), $"{nomSuc} {tipo_Tarjeta.Trim()} EST: {esst}");
-
-                        grdSalida.set_Texto(i, grdSalida.get_ColIndex("SubTipo"), codSuc);
-                        grdSalida.set_Texto(i, grdSalida.get_ColIndex("Nombre"), "Acreditacion Prisma");
-                    }
-                }
-                grdSalida.AutosizeAll();
+                dt.Rows.Add(r["Fecha"], descripcion, r["Importe"], 4, "CCte Molleda", 14, nombre, subTipo, descSubTipo);
             }
+
+            grdSalida.MostrarDatos(dt, true, 2);
+            grdSalida.Columnas[2].Format = "N2";
+            grdSalida.AutosizeAll();
         }
 
-        private void Generar_Debitos()
+        /// <summary>Número de establecimiento después de "Est.:" en la descripción.</summary>
+        private static bool Establecimiento(string descripcion, out int esst)
         {
-            if (chDebitos.Checked == true)
-            {
-                c_Base _Base = new c_Base();
+            esst = 0;
+            const string buscar = "est.:";
+            int i = descripcion.ToLower().IndexOf(buscar);
+            if (i < 0) { return false; }
 
-                _Base.Ejecutar_Comando("DELETE FROM Temp_n");
+            string resto = descripcion.Substring(i + buscar.Length).Trim();
+            int largo = 0;
+            while (largo < resto.Length && char.IsDigit(resto[largo])) { largo++; }
+            return largo > 0 && int.TryParse(resto.Substring(0, largo), out esst);
+        }
 
-                int nop = 100000;
-                DateTime fecha = DateTime.Today;
-                string descripcion = "";
-                double importe = 0;
-
-                lblContador.Text = $"{lblContador.Text} Generando Debitos...";
-                Application.DoEvents();
-
-
-                for (int i = 1; i < grd.Rows; i++)
-                {
-                    importe = Convert.ToDouble(grd.get_Texto(i, 3));
-                    if (grd.get_Texto(i, 1) != null)
-                    {
-                        descripcion = grd.get_Texto(i, 1).ToString();
-                    }
-
-                    bool nono = false;
-
-                    if (Convert.ToDouble(grd.get_Texto(i, 4)) > 0)
-                    {
-                        if (nop > 0) { nop = nop * -1; }
-                    }
-
-                    if (importe != 0)
-                    {
-                        if (nop < 0) { nop = nop * -1; }
-
-                        nop = ++nop;
-                        fecha = Convert.ToDateTime(grd.get_Texto(i, 0));
-                    }
-                    else
-                    {
-                        if (nop > 0)
-                        {
-                            _Base.Ejecutar_Comando($"UPDATE Temp_n SET Descripcion=CONVERT(VARCHAR, (SELECT Top 1 Descripcion FROM Temp_n WHERE ID={nop})) + ' {descripcion}'  WHERE ID={nop}");
-                            nono = true;
-                        }
-                    }
-
-                    if (nop > 0 && nono == false) { _Base.Ejecutar_Comando($"INSERT INTO Temp_n(Fecha, ID, Descripcion, Debito) VALUES('{fecha:MM/dd/yyy}', {nop}, '{descripcion}', {importe.ToString().Replace(",", ".")})"); }
-
-                }
-
-                grdDebitos.MostrarDatos(_Base.Datos_Genericos("SELECT Fecha, Descripcion, SUM(Debito) Importe FROM Temp_n GROUP BY Fecha, Descripcion ORDER BY Fecha, Descripcion"), true, 2);
-                grdDebitos.Columnas[2].Format = "N2";
-                grdDebitos.AutosizeAll();
-
-            }
-            lblContador.Text = "Listo.";
+        private void Mostrar_Debitos_Galicia(List<Movimiento_Banco> movimientos)
+        {
+            grdDebitos.MostrarDatos(Extracto_Banco.Debitos(movimientos), true, 2);
+            grdDebitos.Columnas[2].Format = "N2";
+            grdDebitos.AutosizeAll();
         }
         #endregion
-
         #region  " Alonso BBVA "
         private void Alonso_BBVA()
         {
@@ -1069,10 +905,9 @@
         private void cmbTipo_SelectedIndexChanged(object sender, EventArgs e)
         {
             c_Base _Base = new c_Base();
-            string s;
-            s = _Base.Dato_Generico($"SELECT TOP 1 ISNULL(Valor, '') FROM Configuraciones WHERE Dato like 'formato_{cmbTipo.Text}'").ToString();
-            txtFormato.Text = s;
-
+            string tipo = cmbTipo.Text.Replace("'", "''");
+            object r = _Base.Dato_Generico($"SELECT TOP 1 ISNULL(Valor, '') FROM Configuraciones WHERE Dato like 'formato_{tipo}'");
+            txtFormato.Text = r?.ToString() ?? "";
         }
 
         private async void cmdCargar_prueba_Click(object sender, EventArgs e)
