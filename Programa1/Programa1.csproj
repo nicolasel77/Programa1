@@ -847,6 +847,7 @@
     <Compile Include="Carga\Tesoreria\frmFormatos_Tarjeta.cs">
       <SubType>Form</SubType>
     </Compile>
+    <Compile Include="Carga\Tesoreria\Extracto_Banco.cs" />
     <Compile Include="Carga\Tesoreria\Lector_Tarjetas.cs" />
     <Compile Include="Carga\Tesoreria\frmLeer_Tarjetas.cs">
       <SubType>Form</SubType>
