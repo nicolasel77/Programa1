@@ -288,6 +288,11 @@
                         cadena = "UPDATE Stock SET Costo_Franquicia=@precio WHERE Fecha>=@fecha AND ID_Sucursales=@id_sucursales AND ID_Productos=@id_productos";
                         sqlCommand.CommandText = cadena;
                         sqlCommand.ExecuteNonQuery();
+
+                        // Ofertas también guarda el costo franquicia al grabarse; si el precio se cargó después quedaba en 0
+                        cadena = "UPDATE Ofertas SET Costo_Franquicia=@precio WHERE Fecha>=@fecha AND ID_Sucursales=@id_sucursales AND ID_Productos=@id_productos";
+                        sqlCommand.CommandText = cadena;
+                        sqlCommand.ExecuteNonQuery();
                     }
                 }
                 catch (Exception ex)
