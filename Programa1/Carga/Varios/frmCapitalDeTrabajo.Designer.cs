@@ -30,6 +30,10 @@ namespace Programa1.Carga.Varios
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(frmCapitalDeTrabajo));
+            System.Windows.Forms.DataVisualization.Charting.ChartArea chartArea1 = new System.Windows.Forms.DataVisualization.Charting.ChartArea();
+            System.Windows.Forms.DataVisualization.Charting.Legend legend1 = new System.Windows.Forms.DataVisualization.Charting.Legend();
+            System.Windows.Forms.DataVisualization.Charting.Series series1 = new System.Windows.Forms.DataVisualization.Charting.Series();
+            System.Windows.Forms.DataVisualization.Charting.Series series2 = new System.Windows.Forms.DataVisualization.Charting.Series();
             this.split1 = new System.Windows.Forms.SplitContainer();
             this.splitContainer2 = new System.Windows.Forms.SplitContainer();
             this.lblTotales = new System.Windows.Forms.Label();
@@ -41,6 +45,10 @@ namespace Programa1.Carga.Varios
             this.grdResultado = new Grilla2.SpeedGrilla();
             this.label2 = new System.Windows.Forms.Label();
             this.lstSemanas = new System.Windows.Forms.ListBox();
+            this.pnlEvolucion = new System.Windows.Forms.Panel();
+            this.chEvolucion = new System.Windows.Forms.DataVisualization.Charting.Chart();
+            this.grdEvolucion = new Grilla2.SpeedGrilla();
+            this.lblEvolucion = new System.Windows.Forms.Label();
             ((System.ComponentModel.ISupportInitialize)(this.split1)).BeginInit();
             this.split1.Panel1.SuspendLayout();
             this.split1.Panel2.SuspendLayout();
@@ -53,6 +61,8 @@ namespace Programa1.Carga.Varios
             this.splitContainer3.Panel1.SuspendLayout();
             this.splitContainer3.Panel2.SuspendLayout();
             this.splitContainer3.SuspendLayout();
+            this.pnlEvolucion.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.chEvolucion)).BeginInit();
             this.SuspendLayout();
             // 
             // split1
@@ -125,6 +135,7 @@ namespace Programa1.Carga.Varios
             // splitContainer3.Panel2
             // 
             this.splitContainer3.Panel2.BackColor = System.Drawing.SystemColors.Control;
+            this.splitContainer3.Panel2.Controls.Add(this.pnlEvolucion);
             this.splitContainer3.Panel2.Controls.Add(this.grdPasivos);
             this.splitContainer3.Panel2.Controls.Add(this.label1);
             this.splitContainer3.Size = new System.Drawing.Size(841, 694);
@@ -182,8 +193,7 @@ namespace Programa1.Carga.Varios
             // 
             this.grdPasivos.AllowMerging = C1.Win.C1FlexGrid.AllowMergingEnum.None;
             this.grdPasivos.AllowSorting = C1.Win.C1FlexGrid.AllowSortingEnum.SingleColumn;
-            this.grdPasivos.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
-            | System.Windows.Forms.AnchorStyles.Left) 
+            this.grdPasivos.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
             | System.Windows.Forms.AnchorStyles.Right)));
             this.grdPasivos.AutoResize = false;
             this.grdPasivos.bColor = System.Drawing.SystemColors.Window;
@@ -210,7 +220,7 @@ namespace Programa1.Carga.Varios
             this.grdPasivos.Redraw = true;
             this.grdPasivos.Row = 0;
             this.grdPasivos.Rows = 50;
-            this.grdPasivos.Size = new System.Drawing.Size(377, 670);
+            this.grdPasivos.Size = new System.Drawing.Size(377, 150);
             this.grdPasivos.TabIndex = 3;
             // 
             // label1
@@ -285,6 +295,96 @@ namespace Programa1.Carga.Varios
             this.lstSemanas.TabIndex = 0;
             this.lstSemanas.SelectedIndexChanged += new System.EventHandler(this.lstSemanas_SelectedIndexChanged);
             // 
+            // pnlEvolucion
+            // 
+            this.pnlEvolucion.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlEvolucion.Controls.Add(this.chEvolucion);
+            this.pnlEvolucion.Controls.Add(this.grdEvolucion);
+            this.pnlEvolucion.Controls.Add(this.lblEvolucion);
+            this.pnlEvolucion.Location = new System.Drawing.Point(3, 180);
+            this.pnlEvolucion.Name = "pnlEvolucion";
+            this.pnlEvolucion.Size = new System.Drawing.Size(377, 511);
+            this.pnlEvolucion.TabIndex = 4;
+            // 
+            // chEvolucion
+            // 
+            chartArea1.AxisX.Interval = 1D;
+            chartArea1.AxisX.LabelStyle.Font = new System.Drawing.Font("Microsoft Sans Serif", 7F);
+            chartArea1.AxisX.LabelStyle.Angle = -45;
+            chartArea1.AxisX.MajorGrid.Enabled = false;
+            chartArea1.AxisX.IsStartedFromZero = true;
+            chartArea1.AxisY.LabelStyle.Format = "N0";
+            chartArea1.AxisY.MajorGrid.LineColor = System.Drawing.Color.Gainsboro;
+            chartArea1.Name = "ChartArea1";
+            this.chEvolucion.ChartAreas.Add(chartArea1);
+            this.chEvolucion.Dock = System.Windows.Forms.DockStyle.Fill;
+            legend1.Docking = System.Windows.Forms.DataVisualization.Charting.Docking.Top;
+            legend1.Name = "Legend1";
+            this.chEvolucion.Legends.Add(legend1);
+            this.chEvolucion.Location = new System.Drawing.Point(0, 24);
+            this.chEvolucion.Name = "chEvolucion";
+            series1.ChartArea = "ChartArea1";
+            series1.Color = System.Drawing.Color.LightGreen;
+            series1.Legend = "Legend1";
+            series1.Name = "Resultado";
+            series2.BorderWidth = 3;
+            series2.ChartArea = "ChartArea1";
+            series2.ChartType = System.Windows.Forms.DataVisualization.Charting.SeriesChartType.Line;
+            series2.Color = System.Drawing.Color.SteelBlue;
+            series2.Legend = "Legend1";
+            series2.MarkerStyle = System.Windows.Forms.DataVisualization.Charting.MarkerStyle.Circle;
+            series2.Name = "Capital";
+            this.chEvolucion.Series.Add(series1);
+            this.chEvolucion.Series.Add(series2);
+            this.chEvolucion.Size = new System.Drawing.Size(377, 292);
+            this.chEvolucion.TabIndex = 2;
+            // 
+            // grdEvolucion
+            // 
+            this.grdEvolucion.AllowMerging = C1.Win.C1FlexGrid.AllowMergingEnum.None;
+            this.grdEvolucion.AllowSorting = C1.Win.C1FlexGrid.AllowSortingEnum.SingleColumn;
+            this.grdEvolucion.AutoResize = false;
+            this.grdEvolucion.bColor = System.Drawing.SystemColors.Window;
+            this.grdEvolucion.bColorSel = System.Drawing.SystemColors.Highlight;
+            this.grdEvolucion.bFColor = System.Drawing.SystemColors.WindowText;
+            this.grdEvolucion.bFColorSel = System.Drawing.SystemColors.HighlightText;
+            this.grdEvolucion.Col = 0;
+            this.grdEvolucion.Cols = 10;
+            this.grdEvolucion.DataMember = "";
+            this.grdEvolucion.DataSource = null;
+            this.grdEvolucion.EnableEdicion = false;
+            this.grdEvolucion.Dock = System.Windows.Forms.DockStyle.Bottom;
+            this.grdEvolucion.Encabezado = "";
+            this.grdEvolucion.fColor = System.Drawing.SystemColors.Control;
+            this.grdEvolucion.FixCols = 0;
+            this.grdEvolucion.FixRows = 0;
+            this.grdEvolucion.Font = new System.Drawing.Font("Microsoft Sans Serif", 9.75F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.grdEvolucion.FuenteEncabezado = null;
+            this.grdEvolucion.FuentePieDePagina = null;
+            this.grdEvolucion.KeyActionEnter = C1.Win.C1FlexGrid.KeyActionEnum.None;
+            this.grdEvolucion.Name = "grdEvolucion";
+            this.grdEvolucion.PieDePagina = "\t\tPage {0} of {1}";
+            this.grdEvolucion.PintarFilaSel = false;
+            this.grdEvolucion.Redraw = true;
+            this.grdEvolucion.Row = 0;
+            this.grdEvolucion.Rows = 50;
+            this.grdEvolucion.Size = new System.Drawing.Size(377, 195);
+            this.grdEvolucion.TabIndex = 1;
+            // 
+            // lblEvolucion
+            // 
+            this.lblEvolucion.AutoEllipsis = true;
+            this.lblEvolucion.DataBindings.Add(new System.Windows.Forms.Binding("Font", global::Programa1.Properties.Settings.Default, "lblTitulos", true, System.Windows.Forms.DataSourceUpdateMode.OnPropertyChanged));
+            this.lblEvolucion.Dock = System.Windows.Forms.DockStyle.Top;
+            this.lblEvolucion.Font = global::Programa1.Properties.Settings.Default.lblTitulos;
+            this.lblEvolucion.Location = new System.Drawing.Point(0, 0);
+            this.lblEvolucion.Name = "lblEvolucion";
+            this.lblEvolucion.Size = new System.Drawing.Size(377, 24);
+            this.lblEvolucion.TabIndex = 0;
+            this.lblEvolucion.Text = "Evolución";
+            // 
             // frmCapitalDeTrabajo
             // 
             this.AutoScaleDimensions = new System.Drawing.SizeF(6F, 13F);
@@ -309,6 +409,8 @@ namespace Programa1.Carga.Varios
             this.splitContainer3.Panel2.PerformLayout();
             ((System.ComponentModel.ISupportInitialize)(this.splitContainer3)).EndInit();
             this.splitContainer3.ResumeLayout(false);
+            this.pnlEvolucion.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.chEvolucion)).EndInit();
             this.ResumeLayout(false);
 
         }
@@ -326,5 +428,9 @@ namespace Programa1.Carga.Varios
         private Grilla2.SpeedGrilla grdResultado;
         private System.Windows.Forms.Label label2;
         private System.Windows.Forms.ListBox lstSemanas;
+        private System.Windows.Forms.Panel pnlEvolucion;
+        private System.Windows.Forms.DataVisualization.Charting.Chart chEvolucion;
+        private Grilla2.SpeedGrilla grdEvolucion;
+        private System.Windows.Forms.Label lblEvolucion;
     }
 }
