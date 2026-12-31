@@ -28,7 +28,7 @@ BEGIN TRY
         UNION ALL SELECT 'Caja Lhomar Provincia', 'SELECT dbo.f_SaldoCaja({vFechaFin}, 13)', 1.93, 58
         UNION ALL SELECT 'Caja Lhomar Carnika',   'SELECT dbo.f_SaldoCaja({vFechaFin}, 15)', 1.94, 59
         UNION ALL SELECT 'Otras Cajas',
-            'SELECT SUM(dbo.f_SaldoCaja({vFechaFin}, Id)) FROM Cajas WHERE Id NOT IN (1,2,3,4,5,6,7,9,11,13,14,15,16,17,18,19,20,21,22)', 1.99, 60
+            'SELECT ROUND(SUM(dbo.f_SaldoCaja({vFechaFin}, Id)), 0) FROM Cajas WHERE Id NOT IN (1,2,3,4,5,6,7,9,11,13,14,15,16,17,18,19,20,21,22)', 1.99, 60
     ) n
     WHERE NOT EXISTS (SELECT 1 FROM dbo.CTrabajo c WHERE c.Texto = n.Texto AND c.Tipo = 0);
 
